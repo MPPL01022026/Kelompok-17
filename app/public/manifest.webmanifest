@@ -12,13 +12,13 @@
     "lang": "id-ID",
     "icons": [
         {
-            "src": "/img/logo.png",
+            "src": "/img/icon-192.png",
             "sizes": "192x192",
             "type": "image/png",
             "purpose": "any maskable"
         },
         {
-            "src": "/img/logo.png",
+            "src": "/img/icon-512.png",
             "sizes": "512x512",
             "type": "image/png",
             "purpose": "any maskable"
@@ -36,21 +36,21 @@
             "short_name": "Menu",
             "description": "Lihat daftar menu ayam crispy",
             "url": "/mobile/menu",
-            "icons": [{ "src": "/img/logo.png", "sizes": "192x192", "type": "image/png" }]
+            "icons": [{ "src": "/img/icon-192.png", "sizes": "192x192", "type": "image/png" }]
         },
         {
             "name": "Keranjang",
             "short_name": "Keranjang",
             "description": "Lihat keranjang pesananmu",
             "url": "/mobile/cart",
-            "icons": [{ "src": "/img/logo.png", "sizes": "192x192", "type": "image/png" }]
+            "icons": [{ "src": "/img/icon-192.png", "sizes": "192x192", "type": "image/png" }]
         },
         {
             "name": "Riwayat Pesanan",
             "short_name": "Riwayat",
             "description": "Cek status dan riwayat pesanan",
             "url": "/mobile/history",
-            "icons": [{ "src": "/img/logo.png", "sizes": "192x192", "type": "image/png" }]
+            "icons": [{ "src": "/img/icon-192.png", "sizes": "192x192", "type": "image/png" }]
         }
     ]
 }

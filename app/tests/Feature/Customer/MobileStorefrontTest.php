@@ -132,3 +132,35 @@ it('shows only orders remembered by the current device session', function () {
         ->assertSee('AYM-1111')
         ->assertDontSee('AYM-2222');
 });
+
+it('claims mobile orders by matching code and phone and supports mobile reorder', function () {
+    createMobileProducts();
+
+    Order::query()->create([
+        'id' => 'AYM-5555',
+        'customer_name' => 'Mobile Customer',
+        'phone' => '081298765432',
+        'items' => json_encode([
+            ['product_id' => 'bakso-goreng', 'name' => 'Bakso Goreng', 'quantity' => 3, 'price' => 1000],
+        ]),
+        'total' => 3000,
+        'note' => '',
+        'payment_method' => 'cod',
+        'status' => 'processing',
+    ]);
+
+    $this->get(route('mobile.history', ['code' => 'aym-5555', 'phone' => '081100000000']))
+        ->assertOk()
+        ->assertDontSee('Mobile Customer');
+
+    $this->get(route('mobile.history', ['code' => 'aym-5555', 'phone' => '+62 812-9876-5432']))
+        ->assertOk()
+        ->assertSee('AYM-5555')
+        ->assertSee('Lewati ke konten utama')
+        ->assertSee('id="main-content"', false);
+
+    $this->withSession(['mobile_order_codes' => ['AYM-5555']])
+        ->post(route('mobile.orders.reorder', 'AYM-5555'))
+        ->assertRedirect(route('mobile.cart'))
+        ->assertSessionHas('cart', ['bakso-goreng' => 3]);
+});

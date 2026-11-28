@@ -2,7 +2,9 @@ const CACHE_NAME = 'ayamo-mobile-v1';
 const PRECACHE_URLS = [
     '/mobile',
     '/manifest.webmanifest',
-    '/img/logo.png',
+    '/img/logo.webp',
+    '/img/icon-192.png',
+    '/favicon.ico',
     '/img/ayamo-wordmark.svg',
     '/img/drumstick.svg'
 ];

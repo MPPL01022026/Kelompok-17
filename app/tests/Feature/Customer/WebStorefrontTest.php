@@ -155,3 +155,46 @@ it('keeps web order details private to the current device session', function () 
     $this->get(route('web.orders.show', 'AYM-3333'))->assertNotFound();
     $this->get(route('web.payment', 'AYM-3333'))->assertNotFound();
 });
+
+it('tracks cross-device orders only with matching phone and supports reorder into cart', function () {
+    createWebProducts();
+
+    Order::query()->create([
+        'id' => 'AYM-4444',
+        'customer_name' => 'Rafi Lintas Perangkat',
+        'phone' => '+62 812-3456-7890',
+        'items' => json_encode([
+            ['product_id' => 'dada-ayam', 'name' => 'Dada Ayam', 'quantity' => 2, 'price' => 7000],
+        ]),
+        'total' => 14000,
+        'note' => '',
+        'payment_method' => 'cod',
+        'status' => 'ready',
+    ]);
+
+    $this->get(route('web.history', ['code' => 'AYM-4444', 'phone' => '089999999999']))
+        ->assertOk()
+        ->assertDontSee('Rafi Lintas Perangkat');
+
+    $this->get(route('web.history', ['code' => 'AYM-4444', 'phone' => '081234567890']))
+        ->assertOk()
+        ->assertSee('AYM-4444')
+        ->assertSee('Rafi Lintas Perangkat');
+
+    $this->withSession(['mobile_order_codes' => ['AYM-4444']])
+        ->post(route('web.orders.reorder', 'AYM-4444'))
+        ->assertRedirect(route('web.cart'))
+        ->assertSessionHas('cart', ['dada-ayam' => 2]);
+});
+
+it('renders accessibility skip links and defensive security headers on storefront pages', function () {
+    createWebProducts();
+
+    $response = $this->get(route('web.home'));
+
+    $response->assertOk()
+        ->assertSee('Lewati ke konten utama')
+        ->assertSee('id="main-content"', false)
+        ->assertHeader('X-Content-Type-Options', 'nosniff')
+        ->assertHeader('X-Frame-Options', 'SAMEORIGIN');
+});
