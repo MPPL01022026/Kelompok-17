@@ -202,6 +202,7 @@
     }
 }
 
+@layer components {
 /* Flash Messages */
 .flash {
     position: fixed;
@@ -374,7 +375,7 @@
 }
 
 /* Shop Main Layout */
-main {
+main:not([class]) {
     max-width: 1200px;
     margin: 0 auto;
     padding: 0 clamp(20px, 5vw, 48px) 60px;
@@ -734,8 +735,8 @@ main {
     margin-top: 8px;
 }
 
-/* Site Footer */
-footer {
+/* Legacy Site Footer */
+.legacy-footer {
     padding: 36px 20px;
     text-align: center;
     color: var(--color-text-muted);
@@ -744,7 +745,7 @@ footer {
     background: var(--color-bg-surface);
 }
 
-footer span {
+.legacy-footer span {
     color: var(--color-orange-600);
     margin: 0 4px;
 }
@@ -1299,7 +1300,7 @@ footer span {
         padding: 6px 12px;
         font-size: 12px;
     }
-    main {
+    main:not([class]) {
         padding: 0 16px 40px;
     }
     .product-grid {
@@ -1337,6 +1338,7 @@ footer span {
         gap: 10px;
     }
 }
+}
 
 [data-flux-field] {
     @apply grid gap-2;
@@ -1350,4 +1352,21 @@ input:focus[data-flux-control],
 textarea:focus[data-flux-control],
 select:focus[data-flux-control] {
     @apply outline-hidden ring-2 ring-accent ring-offset-2 ring-offset-accent-foreground;
+}
+
+/* Accessibility & Keyboard Navigation Polish */
+:is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2.5px solid #ea580c;
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
 }

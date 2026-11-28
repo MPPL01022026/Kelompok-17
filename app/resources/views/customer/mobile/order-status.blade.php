@@ -3,15 +3,22 @@
 @section('content')
     @php
         $isTransfer = in_array($order->payment_method, ['whatsapp', 'transfer'], true);
+        $paymentChannels = \App\Models\Settings::getPaymentChannels($settings);
+        $enabledTransfers = $paymentChannels['enabled_transfers'];
+        $qrisChannel = $paymentChannels['qris'];
         $activeChannel = in_array($channel ?? 'bank', ['bank', 'qris'], true) ? ($channel ?? 'bank') : 'bank';
+        if ($activeChannel === 'bank' && empty($enabledTransfers) && $qrisChannel['enable']) {
+            $activeChannel = 'qris';
+        }
         $waPhone = preg_replace('/[^0-9]/', '', $settings['phone_number'] ?? '62895346200506');
         if (str_starts_with($waPhone, '0')) {
             $waPhone = '62' . substr($waPhone, 1);
         }
-        $bankName = $settings['bank_name'] ?? 'Bank Syariah Indonesia';
-        $bankNumber = $settings['bank_account_number'] ?? '1234 5678 90';
-        $bankHolder = $settings['bank_account_holder'] ?? 'Ayamo';
+        $qrisImgSrc = $qrisChannel['image'] !== ''
+            ? (str_starts_with($qrisChannel['image'], 'http') || str_starts_with($qrisChannel['image'], '/') ? $qrisChannel['image'] : '/' . ltrim($qrisChannel['image'], '/'))
+            : asset('img/qris-default.png');
 
+        $isCancelled = $order->status === 'cancelled';
         $stepMap = [
             'pending' => 1,
             'processing' => 2,
@@ -19,13 +26,13 @@
             'confirmed' => 4,
             'completed' => 4,
         ];
-        $currentStep = $stepMap[$order->status] ?? 1;
+        $currentStep = $isCancelled ? 0 : ($stepMap[$order->status] ?? 1);
 
         $waConfirmMsg = "Halo Ayamo, saya ingin konfirmasi pesanan {$order->code}.\n\nTotal: Rp" . number_format($order->total, 0, ',', '.') . "\nMetode pembayaran: " . ($activeChannel === 'qris' ? 'QRIS' : 'Transfer Bank') . "\n\nBerikut bukti transaksinya. Mohon diproses.";
         $waIssueMsg = "Hai, saya mengalami kendala terkait pesanan dengan kode {$order->code}.\n\nDeskripsi kendala:\n....";
     @endphp
 
-    <main class="flex flex-1 flex-col justify-between px-4 pt-3 pb-12">
+    <main id="main-content" tabindex="-1" class="flex flex-1 flex-col justify-between px-4 pt-3 pb-12">
         <div>
             {{-- Top Bar --}}
             <header class="relative mb-5 flex items-center justify-between pt-1">
@@ -69,58 +76,59 @@
                     </button>
 
                     <div id="forgot-pay-body" style="{{ request()->has('channel') ? '' : 'display: none;' }}" class="mt-3 space-y-3">
-                        {{-- Tab Switcher Bank | QRIS --}}
+                        {{-- Tab Switcher Transfer | QRIS --}}
                         <div class="grid grid-cols-2 gap-2 rounded-2xl border-[1.4px] border-[#3D312A] bg-[#F5EFE2] p-1.5">
                             <button type="button" id="status-tab-bank" onclick="switchStatusChannel('bank')"
                                 class="cursor-pointer rounded-xl bg-white py-2 font-['Outfit'] text-xs font-extrabold transition {{ $activeChannel === 'bank' ? 'text-[#B83809] shadow-2xs' : 'text-[#1E1915]' }}">
-                                Bank
+                                Transfer ({{ count($enabledTransfers) }})
                             </button>
                             <button type="button" id="status-tab-qris" onclick="switchStatusChannel('qris')"
                                 class="cursor-pointer rounded-xl bg-white py-2 font-['Outfit'] text-xs font-extrabold transition {{ $activeChannel === 'qris' ? 'text-[#B83809] shadow-2xs' : 'text-[#1E1915]' }}">
-                                QRIS
+                                {{ $qrisChannel['name'] }}
                             </button>
                         </div>
 
-                        {{-- Sub-card Bank --}}
+                        {{-- Sub-card Transfer --}}
                         <div id="status-panel-bank"
                             style="{{ $activeChannel === 'bank' ? '' : 'display: none;' }}"
-                            class="rounded-2xl border-[1.4px] border-[#3D312A] bg-[#FFFDF9] p-4">
+                            class="space-y-3 rounded-2xl border-[1.4px] border-[#3D312A] bg-[#FFFDF9] p-4">
                             <h3 class="font-['Outfit'] text-sm font-extrabold text-[#1E1915]">Transfer Bank</h3>
-                            <p class="mt-1.5 text-xs font-medium text-[#1E1915]">{{ $bankName }}</p>
-                            <p class="mt-1.5 text-center font-['Outfit'] text-base font-extrabold text-[#B83809]">{{ $bankNumber }}</p>
-                            <p class="mb-3 text-center text-xs font-medium text-[#1E1915]">a.n {{ $bankHolder }}</p>
-                            <button type="button" id="status-copy-btn"
-                                onclick="copyStatusBank('{{ preg_replace('/\s+/', '', $bankNumber) }}')"
-                                class="mx-auto block w-full cursor-pointer rounded-full border-[1.4px] border-[#3D312A] bg-[#FAF6EA] py-1.5 text-xs font-extrabold text-[#1E1915] active:scale-95">
-                                Salin nomor rekening
-                            </button>
+                            @forelse ($enabledTransfers as $ch)
+                                @php $cleanNum = preg_replace('/\s+/', '', $ch['number']); @endphp
+                                <div class="rounded-xl border border-[#DFD2BD] bg-[#FAF6EA]/60 p-3">
+                                    <p class="text-xs font-extrabold text-[#1E1915]">{{ $ch['name'] }}</p>
+                                    <p class="mt-1 text-center font-['Outfit'] text-base font-extrabold text-[#B83809]">{{ $ch['number'] }}</p>
+                                    <p class="mb-2.5 text-center text-xs font-medium text-[#1E1915]">a.n {{ $ch['holder'] }}</p>
+                                    <button type="button"
+                                        onclick="copyStatusBank('{{ $cleanNum }}', this)"
+                                        class="mx-auto block w-full cursor-pointer rounded-full border-[1.4px] border-[#3D312A] bg-white py-1.5 text-xs font-extrabold text-[#1E1915] active:scale-95">
+                                        Salin nomor rekening
+                                    </button>
+                                </div>
+                            @empty
+                                <p class="text-center text-xs font-bold text-[#7C6D5D]">Belum ada rekening transfer aktif.</p>
+                            @endforelse
                         </div>
 
                         {{-- Sub-card QRIS --}}
                         <div id="status-panel-qris"
                             style="{{ $activeChannel === 'qris' ? '' : 'display: none;' }}"
                             class="rounded-2xl border-[1.4px] border-[#3D312A] bg-[#FFFDF9] p-4">
-                            <h3 class="mb-2 font-['Outfit'] text-sm font-extrabold text-[#1E1915]">Scan QRIS</h3>
-                            <div class="mx-auto flex h-36 w-36 items-center justify-center rounded-xl bg-white p-2.5">
-                                <svg viewBox="0 0 21 21" class="h-full w-full text-[#1E1915]" fill="currentColor" shape-rendering="crispEdges">
-                                    <path d="M0,0 h7 v7 h-7 z M1,1 v5 h5 v-5 z M2,2 h3 v3 h-3 z" fill-rule="evenodd"/>
-                                    <path d="M14,0 h7 v7 h-7 z M15,1 v5 h5 v-5 z M16,2 h3 v3 h-3 z" fill-rule="evenodd"/>
-                                    <path d="M0,14 h7 v7 h-7 z M1,15 v5 h5 v-5 z M2,16 h3 v3 h-3 z" fill-rule="evenodd"/>
-                                    <rect x="8" y="0" width="1" height="2"/><rect x="10" y="0" width="2" height="1"/>
-                                    <rect x="9" y="2" width="3" height="1"/><rect x="8" y="4" width="2" height="2"/>
-                                    <rect x="11" y="4" width="2" height="1"/><rect x="12" y="5" width="1" height="2"/>
-                                    <rect x="0" y="8" width="2" height="1"/><rect x="3" y="8" width="2" height="2"/>
-                                    <rect x="6" y="8" width="3" height="1"/><rect x="10" y="8" width="2" height="3"/>
-                                    <rect x="13" y="8" width="3" height="1"/><rect x="17" y="8" width="2" height="2"/>
-                                    <rect x="1" y="10" width="2" height="2"/><rect x="5" y="10" width="4" height="1"/>
-                                    <rect x="12" y="10" width="2" height="2"/><rect x="15" y="10" width="2" height="1"/>
-                                    <rect x="3" y="12" width="3" height="1"/><rect x="7" y="12" width="4" height="1"/>
-                                    <rect x="14" y="12" width="3" height="2"/><rect x="8" y="14" width="2" height="2"/>
-                                    <rect x="11" y="14" width="2" height="1"/><rect x="18" y="14" width="2" height="2"/>
-                                    <rect x="9" y="16" width="4" height="2"/><rect x="14" y="15" width="3" height="2"/>
-                                    <rect x="8" y="19" width="3" height="2"/><rect x="12" y="18" width="2" height="3"/>
-                                    <rect x="15" y="18" width="3" height="1"/><rect x="19" y="17" width="2" height="3"/>
-                                </svg>
+                            <h3 class="mb-2 font-['Outfit'] text-sm font-extrabold text-[#1E1915]">Scan {{ $qrisChannel['name'] }}</h3>
+                            <div class="mx-auto flex aspect-square w-full max-w-[240px] items-center justify-center rounded-2xl border border-[#DFD2BD] bg-white p-3 shadow-2xs sm:max-w-[260px]">
+                                <img id="qris-payment-image" src="{{ $qrisImgSrc }}" alt="QRIS Ayamo" class="h-full w-full object-contain">
+                            </div>
+                            <div class="mt-2.5 flex justify-center">
+                                <a href="{{ $qrisImgSrc }}"
+                                    download="QRIS-Ayamo-{{ $order->code }}.png"
+                                    data-download-qris
+                                    data-qris-filename="QRIS-Ayamo-{{ $order->code }}.png"
+                                    class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#DFD2BD] bg-[#FAF4EA] px-3.5 py-1.5 text-[11px] font-extrabold text-[#4A3B31] shadow-2xs transition hover:border-[#B83809] hover:text-[#B83809] active:scale-95">
+                                    <svg aria-hidden="true" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                                    </svg>
+                                    <span>Unduh Gambar QRIS</span>
+                                </a>
                             </div>
                             <p class="mt-2 text-center text-[11px] leading-relaxed font-medium text-[#1E1915]">
                                 QRIS: Masukkan dengan nominal yang tepat<br>
@@ -132,15 +140,32 @@
             @endif
 
             {{-- Card 3: Order Status Stepper Timeline --}}
-            @php
-                $steps = [
-                    ['num' => '1', 'label' => 'Menunggu konfirmasi', 'active' => $currentStep >= 1],
-                    ['num' => '2', 'label' => 'Diproses', 'active' => $currentStep >= 2],
-                    ['num' => '3', 'label' => 'Siap diambil', 'active' => $currentStep >= 3],
-                    ['num' => '4', 'label' => 'Selesai', 'active' => $currentStep >= 4],
-                ];
-            @endphp
-            <section class="mb-5 rounded-[22px] border-[1.4px] border-[#3D312A] bg-[#FFFDF9] p-5">
+            @if ($isCancelled)
+                <section class="mb-5 rounded-[22px] border-[1.4px] border-[#DC2626] bg-[#FEF2F2] p-5">
+                    <div class="flex items-start gap-3">
+                        <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FEE2E2] text-[#991B1B]">
+                            <svg aria-hidden="true" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                        </span>
+                        <div>
+                            <h2 class="font-['Outfit'] text-base font-extrabold text-[#991B1B]">
+                                Pesanan Dibatalkan
+                            </h2>
+                            <p class="mt-1 text-xs font-medium leading-relaxed text-[#7F1D1D]">
+                                Pesanan ini telah dibatalkan. Stok menu sudah dikembalikan ke toko. Silakan buat pesanan baru jika masih membutuhkan.
+                            </p>
+                        </div>
+                    </div>
+                </section>
+            @else
+                @php
+                    $steps = [
+                        ['num' => '1', 'label' => 'Menunggu konfirmasi', 'active' => $currentStep >= 1],
+                        ['num' => '2', 'label' => 'Diproses', 'active' => $currentStep >= 2],
+                        ['num' => '3', 'label' => 'Siap diambil', 'active' => $currentStep >= 3],
+                        ['num' => '4', 'label' => 'Selesai', 'active' => $currentStep >= 4],
+                    ];
+                @endphp
+                <section class="mb-5 rounded-[22px] border-[1.4px] border-[#3D312A] bg-[#FFFDF9] p-5">
                 <div class="relative space-y-5">
                     {{-- Vertical Line --}}
                     <div class="absolute top-4 bottom-4 left-[17px] w-[2px] bg-[#F5DD90]"></div>
@@ -156,6 +181,7 @@
                     @endforeach
                 </div>
             </section>
+            @endif
 
             {{-- Action Buttons --}}
             <div class="space-y-3">
@@ -218,8 +244,8 @@
             }
         }
 
-        async function copyStatusBank(num) {
-            const btn = document.getElementById('status-copy-btn');
+        async function copyStatusBank(num, triggerBtn) {
+            const btn = triggerBtn || document.getElementById('status-copy-btn');
             let copied = false;
 
             try {
@@ -237,9 +263,42 @@
 
             if (btn && copied) {
                 const orig = btn.innerText;
-                btn.innerText = 'Nomor rekening disalin! ✓';
+                btn.innerText = 'Nomor rekening disalin!';
                 setTimeout(() => { btn.innerText = orig; }, 2000);
             }
         }
+
+        document.querySelectorAll('[data-download-qris]').forEach((link) => {
+            link.addEventListener('click', async (event) => {
+                const href = link.getAttribute('href');
+                const filename = link.getAttribute('data-qris-filename') || 'QRIS-Ayamo.png';
+                if (!href || !window.fetch || !window.URL?.createObjectURL) {
+                    return;
+                }
+                event.preventDefault();
+                try {
+                    const res = await fetch(href, { mode: 'cors' });
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    const blob = await res.blob();
+                    const blobUrl = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = blobUrl;
+                    a.download = filename;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
+                } catch (e) {
+                    const fallback = document.createElement('a');
+                    fallback.href = href;
+                    fallback.download = filename;
+                    fallback.target = '_blank';
+                    fallback.rel = 'noopener';
+                    document.body.appendChild(fallback);
+                    fallback.click();
+                    fallback.remove();
+                }
+            });
+        });
     </script>
 @endsection

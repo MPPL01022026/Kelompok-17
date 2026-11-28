@@ -1,7 +1,20 @@
 @extends('layouts.mobile')
 @section('title', 'Menu | Ayamo Mobile')
 @section('content')
-    <main class="flex-1 px-4 pt-4 pb-32">
+    <main id="main-content" tabindex="-1" class="flex-1 px-4 pt-4 pb-32">
+        @php $mobileMenuStoreStatus = \App\Models\Settings::getStoreStatus($settings ?? null); @endphp
+        @if (! $mobileMenuStoreStatus['is_open'])
+            <div id="mobile-store-closed-banner" role="alert"
+                class="mb-3 flex items-start gap-2.5 rounded-[18px] border border-[#FECACA] bg-[#FEF2F2] p-3.5 text-xs text-[#991B1B] shadow-2xs">
+                <svg aria-hidden="true" class="mt-0.5 h-4 w-4 shrink-0 text-[#DC2626]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m0 3.75h.008v.008H12v-.008zM10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+                </svg>
+                <div>
+                    <p class="font-extrabold uppercase">{{ $mobileMenuStoreStatus['label'] }}</p>
+                    <p class="mt-0.5 font-medium leading-relaxed">{{ $mobileMenuStoreStatus['reason'] }}</p>
+                </div>
+            </div>
+        @endif
         {{-- Search Bar --}}
         <form action="{{ route('mobile.menu') }}" method="get" class="mb-3" role="search">
             <label class="flex items-center gap-3 rounded-[18px] border border-[#E5CEAC] bg-[#FDF8EE] px-4 py-3 shadow-2xs transition focus-within:border-[#CC4714] focus-within:bg-white">
@@ -36,6 +49,8 @@
                         <div class="flex h-[84px] w-[92px] items-center justify-center overflow-hidden rounded-[20px] bg-[#FBF0C4] p-1.5 shadow-2xs">
                             <img src="{{ str_starts_with($product->image_url ?? '', '/') ? asset(ltrim($product->image_url, '/')) : ($product->image_url ?: asset('img/menu-drumstick.png')) }}"
                                 alt="{{ $product->name }}"
+                                loading="lazy"
+                                decoding="async"
                                 class="h-full w-full object-cover rounded-[14px]">
                         </div>
 
@@ -51,6 +66,7 @@
                             <button type="submit"
                                 data-product-btn="{{ $product->id }}"
                                 @disabled($product->stock < 1)
+                                aria-label="Tambah {{ $product->name }} ke keranjang"
                                 class="w-full cursor-pointer rounded-xl border-[1.8px] border-[#B83809] bg-white py-1 text-xs font-extrabold text-[#B83809] shadow-2xs transition hover:bg-[#FFF5EE] active:scale-95 disabled:opacity-50">
                                 {{ $inCartQty > 0 ? 'Tambah (' . $inCartQty . ')' : 'Tambah' }}
                             </button>

@@ -2,12 +2,12 @@
 @section('title', 'Beranda | Ayamo Mobile')
 @section('content')
     {{-- Scrollable Beranda Content --}}
-    <main class="flex-1 px-4 pt-4 pb-32">
+    <main id="main-content" tabindex="-1" class="flex-1 px-4 pt-4 pb-32">
         {{-- Top App Header --}}
         <header class="mb-4 pt-1">
             <div class="flex items-center justify-between">
                 <a href="{{ route('mobile.home') }}" class="flex items-center gap-3 focus:outline-none">
-                    <div class="h-12 w-12 shrink-0 overflow-hidden rounded-[18px] border border-[#F3E3D0] bg-[#FFF8F0] p-1 shadow-2xs transition hover:scale-105 active:scale-95">
+                    <div class="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-[15px] border border-[#F3E3D0] bg-[#FFFDF9] p-0.5 shadow-2xs transition hover:scale-105 active:scale-95">
                         <img src="{{ asset('img/logo.webp') }}" alt="Ayamo Logo" class="h-full w-full object-contain">
                     </div>
                     <div>
@@ -24,14 +24,28 @@
                 </a>
 
                 {{-- Status Buka Toko --}}
-                <div class="flex items-center gap-1.5 rounded-full border border-[#DCFCE7] bg-[#F0FDF4] px-3 py-1 text-[11px] font-bold text-[#166534] shadow-2xs">
-                    <span class="h-2 w-2 rounded-full bg-[#22C55E]"></span>
-                    <span>Buka</span>
+                @php $mobileStoreStatus = \App\Models\Settings::getStoreStatus($settings ?? null); @endphp
+                <div class="flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-bold shadow-2xs {{ $mobileStoreStatus['is_open'] ? 'border-[#DCFCE7] bg-[#F0FDF4] text-[#166534]' : 'border-[#FECACA] bg-[#FEF2F2] text-[#991B1B]' }}">
+                    <span class="h-2 w-2 rounded-full {{ $mobileStoreStatus['is_open'] ? 'bg-[#22C55E]' : 'bg-[#EF4444]' }}"></span>
+                    <span>{{ $mobileStoreStatus['is_open'] ? 'Buka' : 'Tutup' }}</span>
                 </div>
             </div>
 
             <p class="mt-3 text-[13px] font-bold text-[#6D5D4E]">Mau makan ayam apa hari ini?</p>
         </header>
+
+        @if (! $mobileStoreStatus['is_open'])
+            <div id="mobile-store-closed-banner" role="alert"
+                class="mb-4 flex items-start gap-2.5 rounded-[18px] border border-[#FECACA] bg-[#FEF2F2] p-3.5 text-xs text-[#991B1B] shadow-2xs">
+                <svg aria-hidden="true" class="mt-0.5 h-4 w-4 shrink-0 text-[#DC2626]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m0 3.75h.008v.008H12v-.008zM10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+                </svg>
+                <div>
+                    <p class="font-extrabold uppercase">{{ $mobileStoreStatus['label'] }}</p>
+                    <p class="mt-0.5 font-medium leading-relaxed">{{ $mobileStoreStatus['reason'] }}</p>
+                </div>
+            </div>
+        @endif
 
         {{-- Search Bar --}}
         <form action="{{ route('mobile.menu') }}" method="get" class="mb-4" role="search">
@@ -85,7 +99,7 @@
         @php
             $quickCategories = [
                 ['label' => 'Dada', 'query' => 'Dada', 'img' => 'img/cat-dada.png'],
-                ['label' => 'Paha', 'query' => 'Paha', 'img' => 'img/cat-paha.png'],
+                ['label' => 'Paha', 'query' => 'Paha', 'img' => 'img/cat-dada.png'],
                 ['label' => 'Ceker', 'query' => 'Ceker', 'img' => 'img/cat-ceker.png'],
                 ['label' => 'Sayap', 'query' => 'Sayap', 'img' => 'img/cat-sayap.png'],
                 ['label' => 'Leher', 'query' => 'Leher', 'img' => 'img/cat-leher.png'],
@@ -96,7 +110,7 @@
             @foreach ($quickCategories as $cat)
                 <a href="{{ route('mobile.menu', ['q' => $cat['query']]) }}" class="group flex flex-col items-center">
                     <div class="flex aspect-square w-full items-center justify-center overflow-hidden rounded-[16px] bg-[#ECC59A] p-1.5 shadow-2xs transition duration-150 group-hover:-translate-y-0.5 group-active:scale-95">
-                        <img src="{{ asset($cat['img']) }}" alt="{{ $cat['label'] }}" class="h-full w-full object-contain">
+                        <img src="{{ asset($cat['img']) }}" alt="{{ $cat['label'] }}" loading="lazy" decoding="async" class="h-full w-full object-contain">
                     </div>
                     <span class="mt-1.5 text-[11px] font-semibold text-[#1E1915]">{{ $cat['label'] }}</span>
                 </a>
@@ -118,6 +132,8 @@
                         <div class="mb-2 flex aspect-square w-full items-center justify-center overflow-hidden rounded-[16px] bg-[#ECC59A] p-2">
                             <img src="{{ str_starts_with($product->image_url, '/') ? asset(ltrim($product->image_url, '/')) : $product->image_url }}"
                                 alt="{{ $product->name }}"
+                                loading="lazy"
+                                decoding="async"
                                 class="h-full w-full object-contain transition duration-200 hover:scale-105">
                         </div>
                         <h3 class="truncate pl-0.5 text-xs font-extrabold text-[#1E1915]">{{ $product->name }}</h3>
@@ -134,6 +150,7 @@
                             <button type="submit"
                                 data-product-btn="{{ $product->id }}"
                                 @disabled($product->stock < 1)
+                                aria-label="Tambah {{ $product->name }} ke keranjang"
                                 class="w-full cursor-pointer rounded-full bg-[#ECC59A] py-1.5 text-xs font-extrabold text-[#1E1915] transition hover:bg-[#E2B37E] active:scale-95 disabled:opacity-50">
                                 {{ $inCartQty > 0 ? 'Tambah (' . $inCartQty . ')' : 'Tambah' }}
                             </button>
@@ -145,12 +162,21 @@
 
         {{-- Info Toko --}}
         <section class="rounded-[22px] border-[1.4px] border-[#3D312A] bg-[#FFFDF9] p-4">
-            <h2 class="font-['Outfit'] text-base font-extrabold text-[#1E1915]">Info Toko</h2>
+            <div class="flex items-center justify-between gap-2">
+                <h2 class="font-['Outfit'] text-base font-extrabold text-[#1E1915]">Info Toko</h2>
+                <span class="rounded-full px-2.5 py-0.5 text-[10px] font-black {{ $mobileStoreStatus['is_open'] ? 'bg-[#DCFCE7] text-[#166534]' : 'bg-[#FEE2E2] text-[#991B1B]' }}">
+                    {{ $mobileStoreStatus['badge'] }}
+                </span>
+            </div>
             <p class="mt-1 text-xs leading-relaxed text-[#574C40]">
                 {{ $settings['address'] ?? 'Alamat toko Ayamo Jl.prof.dr.sharif thayib-gp teungoh. Kec. Langsa kota.kota langsa' }}
             </p>
             <p class="mt-0.5 text-xs font-medium text-[#574C40]">
-                Buka setiap hari {{ $settings['store_time'] ?? '15.00 - 03.00' }}
+                @if ($mobileStoreStatus['is_open'])
+                    Buka setiap hari {{ $settings['store_time'] ?? '15.00 - 03.00' }}
+                @else
+                    {{ $mobileStoreStatus['reason'] }} (Jam normal: {{ $settings['store_time'] ?? '15.00 - 03.00' }})
+                @endif
             </p>
         </section>
     </main>

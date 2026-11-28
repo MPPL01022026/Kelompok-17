@@ -228,7 +228,7 @@
 
     <script>
         window.AyamoWebCartConfig = {
-            syncUrl: @json(route('web.cart.update')),
+            syncUrl: @json(route('web.cart.update', [], false)),
             csrfToken: @json(csrf_token()),
         };
 

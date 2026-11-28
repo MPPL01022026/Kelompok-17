@@ -13,7 +13,7 @@
         $selectedMethod = old('payment_method', request('method', 'cod'));
     @endphp
 
-    <main class="flex flex-1 flex-col px-4 pt-3 pb-12">
+    <main id="main-content" tabindex="-1" class="flex flex-1 flex-col px-4 pt-3 pb-12">
         {{-- Top Bar with Back Button and Title --}}
         <header class="relative mb-5 flex items-center justify-between pt-1">
             <a href="{{ route('mobile.menu') }}"
@@ -148,9 +148,20 @@
                 </section>
 
                 {{-- Submit Button --}}
+                @php $mobileCartStoreStatus = \App\Models\Settings::getStoreStatus($settings ?? null); @endphp
+                @if (! $mobileCartStoreStatus['is_open'])
+                    <div id="mobile-store-closed-banner" role="alert"
+                        class="rounded-2xl border border-[#FECACA] bg-[#FEF2F2] p-3 text-xs font-bold text-[#991B1B]">
+                        <p class="font-black uppercase">{{ $mobileCartStoreStatus['label'] }}</p>
+                        <p class="mt-0.5 font-medium">{{ $mobileCartStoreStatus['reason'] }}</p>
+                    </div>
+                @endif
+                <x-input-error :messages="$errors->get('store')" class="mt-1" />
+
                 <button type="submit" id="btn-submit-checkout"
-                    class="w-full cursor-pointer rounded-2xl bg-[#B83809] py-3.5 font-['Outfit'] text-sm font-bold text-white shadow-md transition hover:bg-[#992D06] active:scale-[0.99] disabled:opacity-60">
-                    Buat Pesanan
+                    @disabled(! $mobileCartStoreStatus['is_open'])
+                    class="w-full cursor-pointer rounded-2xl bg-[#B83809] py-3.5 font-['Outfit'] text-sm font-bold text-white shadow-md transition hover:bg-[#992D06] active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-[#D6C7B3] disabled:text-[#6D5D4E] disabled:opacity-100">
+                    {{ $mobileCartStoreStatus['is_open'] ? 'Buat Pesanan' : 'Toko Sedang Tutup' }}
                 </button>
             </form>
         </div>

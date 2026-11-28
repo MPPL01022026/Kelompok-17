@@ -11,8 +11,10 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Ayamo">
     <link rel="manifest" href="/manifest.webmanifest">
-    <link rel="icon" type="image/webp" href="{{ asset('img/logo.webp') }}">
-    <link rel="apple-touch-icon" href="{{ asset('img/logo.webp') }}">
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('img/favicon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('img/favicon-16x16.png') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('img/apple-touch-icon.png') }}">
     <title>@yield('title', 'AYAMO | Eat, Chill, Repeat')</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link
@@ -45,27 +47,14 @@
 </head>
 
 <body class="min-h-screen w-full bg-[#E9DEC9] font-['Plus_Jakarta_Sans'] text-[#1E1915] antialiased selection:bg-[#F3B825] selection:text-[#1E1915]">
+    <a href="#main-content"
+        class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:rounded-xl focus:bg-[#993500] focus:px-4 focus:py-2.5 focus:text-sm focus:font-bold focus:text-white focus:shadow-lg">
+        Lewati ke konten utama
+    </a>
     <div class="mobile-shell relative mx-auto flex min-h-screen w-full max-w-[430px] flex-col overflow-x-hidden bg-[#FFFDF8] shadow-[0_20px_60px_rgba(34,24,14,0.18)]">
 
-        {{-- Floating Toast Notification --}}
-        <div id="mobile-toast-container" class="pointer-events-none fixed top-4 left-1/2 z-50 flex w-full max-w-[380px] -translate-x-1/2 flex-col items-center px-4">
-            @if (session('status'))
-                <div id="mobile-flash"
-                    onclick="this.remove()"
-                    class="pointer-events-auto flex items-center gap-2 rounded-full bg-[#1E1915]/95 px-4 py-2.5 text-xs font-bold text-white shadow-lg backdrop-blur-xs transition">
-                    <span class="flex h-4 w-4 items-center justify-center rounded-full bg-[#22C55E] text-[10px] text-white">✓</span>
-                    <span>{{ session('status') }}</span>
-                </div>
-                <script>
-                    setTimeout(() => {
-                        const el = document.getElementById('mobile-flash');
-                        if (el) el.remove();
-                    }, 2600);
-                </script>
-            @endif
-        </div>
-
-        <x-modal-notification />
+        <x-modal-notification position="mobile" />
+        <x-modal-confirmation />
 
         {{-- Main View Wrapper --}}
         <div class="flex min-w-0 flex-1 flex-col w-full">
@@ -79,27 +68,9 @@
         }
 
         function showMobileToast(message, isError = false) {
-            const container = document.getElementById('mobile-toast-container');
-            if (!container) return;
-            const existing = container.querySelector('.js-dynamic-toast');
-            if (existing) existing.remove();
-
-            const toast = document.createElement('div');
-            toast.className = 'js-dynamic-toast animate-pop pointer-events-auto flex items-center gap-2 rounded-full bg-[#1E1915]/95 px-4 py-2.5 text-xs font-bold text-white shadow-lg backdrop-blur-xs';
-            const badgeColor = isError ? 'bg-[#DC2626]' : 'bg-[#22C55E]';
-            const badgeIcon = isError ? '!' : '✓';
-            const badge = document.createElement('span');
-            badge.className = `flex h-4 w-4 shrink-0 items-center justify-center rounded-full ${badgeColor} text-[10px] text-white`;
-            badge.textContent = badgeIcon;
-            const text = document.createElement('span');
-            text.textContent = String(message);
-            toast.append(badge, text);
-            container.appendChild(toast);
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                toast.style.transition = 'opacity 0.22s ease';
-                setTimeout(() => toast.remove(), 240);
-            }, 1800);
+            if (window.AyamoNotify) {
+                window.AyamoNotify(message, isError ? 'error' : 'success', 2200);
+            }
         }
 
         // Instant Client-Side Cart Engine (0ms latency, only sends on Checkout)
