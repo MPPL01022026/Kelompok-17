@@ -15,16 +15,16 @@
 
 <br>
 
-![Status](https://img.shields.io/badge/Status-Minggu%208%20dari%2010%20%E2%80%94%20Integrasi%20%26%20QA-EA580C?style=flat-square&logo=gitbook&logoColor=white)
+![Status](https://img.shields.io/badge/Status-Selesai%20(10%20dari%2010%20Minggu)-16A34A?style=flat-square&logo=gitbook&logoColor=white)
 ![Laravel](https://img.shields.io/badge/Laravel-12.x-FF2D20?style=flat-square&logo=laravel&logoColor=white)
-![Livewire](https://img.shields.io/badge/Livewire-3.x%20Volt-FB70A9?style=flat-square&logo=livewire&logoColor=white)
+![Blade](https://img.shields.io/badge/Blade-MVC%20Template-FF2D20?style=flat-square&logo=laravel&logoColor=white)
 ![Tailwind](https://img.shields.io/badge/TailwindCSS-v4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
 ![PHP](https://img.shields.io/badge/PHP-8.4+-777BB4?style=flat-square&logo=php&logoColor=white)
-![MySQL](https://img.shields.io/badge/Database-MySQL-4479A1?style=flat-square&logo=mysql&logoColor=white)
-![Lark](https://img.shields.io/badge/Lark%20Base-Project%20Control-3370FF?style=flat-square&logo=lark&logoColor=white)
+![MySQL](https://img.shields.io/badge/Database-MySQL%208.4-4479A1?style=flat-square&logo=mysql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Cloudflare%20Tunnel-2496ED?style=flat-square&logo=docker&logoColor=white)
 ![Matkul](https://img.shields.io/badge/MPPL-Manajemen%20Proyek%20Perangkat%20Lunak-7C2D12?style=flat-square)
 
-**Merencanakan dan membangun ekosistem digital terintegrasi untuk UMKM Kuliner Ayamo: Point of Sale kasir, katalog menu dinamis, inventori bahan baku, dan laporan performa penjualan.**
+**Ekosistem digital terintegrasi untuk UMKM Kuliner Ayamo: katalog menu responsif (Web & Mobile), Point of Sale kasir, manajemen stok produk atomik, dan laporan performa penjualan.**
 
 </div>
 
@@ -36,7 +36,7 @@
 
 > 🎯 **MISI:** Membangun platform digital UMKM Ayamo untuk mempercepat transaksi kasir, mengelola katalog produk secara terpusat, memantau pergerakan stok harian, dan menghasilkan laporan analitik penjualan secara real-time.
 > 🕹️ **STUDI KASUS:** UMKM Kuliner Ayamo (_Eat Chill Repeat_).
-> 🏁 **STAGE SAAT INI:** Minggu 8–9 dari baseline 10 minggu (18 November 2026). Seluruh fase inisiasi–perancangan (`1.1`–`3.4`), fondasi & fitur inti (`4.1`–`6.4`), integrasi & hardening (`7.1`–`7.3`), serta unit/feature test (`8.1`) telah **Selesai** (`27` aktivitas). Aktivitas yang **Sedang Dikerjakan** saat ini (`7` aktivitas): pengendalian proyek (`1.4`), regresi & cross-device testing (`8.2`), UAT pemilik UMKM (`8.3`), perbaikan UAT (`8.4`), laporan akhir (`9.1`), serta deployment/serah terima (`9.2`–`9.3`).
+> 🏁 **STATUS PROYEK:** **Selesai (10 dari 10 Minggu · 24 September – 2 Desember 2026)**. Seluruh **34/34 aktivitas WBS** pada Sprint 1–10 telah selesai, termasuk pengujian *Black-Box*, UAT (10 responden, skor **95,07%**), penyusunan laporan akhir, presentasi final, serta deployment Docker & Cloudflare Tunnel.
 
 **Ayamo** adalah UMKM kuliner ayam goreng crispy dengan bumbu rahasia khas yang selalu digoreng hangat saat dipesan. Sistem ini mendukung pemesanan pelanggan tanpa login lewat Web maupun Mobile Web, sekaligus panel admin terpadu untuk kasir POS, pengelolaan stok, dan rekap penjualan harian.
 
@@ -67,20 +67,20 @@
 
 <div align="center">
 
-<img src="https://skillicons.dev/icons?i=php,laravel,tailwind,alpinejs,mysql,vite,html,css,js,git,github,vscode,docker,postman" />
+<img src="https://skillicons.dev/icons?i=php,laravel,tailwind,mysql,vite,html,css,js,git,github,vscode,docker,postman" />
 
 <br><br>
 
-| Lapisan Arsitektur       | Teknologi                                                                                     | Keterangan & Peran                                                    |
-| ------------------------ | --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| **Backend Framework**    | [Laravel v12](https://laravel.com/)                                                           | Kerangka kerja PHP modern untuk business logic, routing, dan security |
-| **Runtime Engine**       | PHP 8.4+                                                                                      | Typed properties, performa tinggi, dan fitur sintaks modern           |
-| **Frontend Reactive**    | [Livewire v3](https://livewire.laravel.com/) & [Volt](https://livewire.laravel.com/docs/volt) | Komponen UI reaktif single-file tanpa API boilerplate terpisah        |
-| **UI Component Kit**     | [Livewire Flux](https://flux.livewire.com/)                                                   | Desain sistem komponen siap pakai yang selaras dengan Tailwind        |
-| **Styling Engine**       | [Tailwind CSS v4](https://tailwindcss.com/) & Vite                                            | Utility-first CSS engine super cepat dan teroptimasi                  |
-| **Client Interactivity** | Alpine.js                                                                                     | Micro-interactions, dropdown, modal state sisi klien                  |
-| **Database**             | MySQL / MariaDB                                                                               | Penyimpanan data relasional transaksional ACID compliant              |
-| **Dev & Collab Tools**   | Git, GitHub, VSCode, Lark Base, Docker                                                        | Source code, project control, dan standarisasi workspace              |
+| Lapisan Arsitektur       | Teknologi                                                                 | Keterangan & Peran                                                         |
+| ------------------------ | ------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| **Backend Framework**    | [Laravel v12](https://laravel.com/) (MVC)                                 | Routing, controller, validasi, reservasi stok atomik, & keamanan admin     |
+| **Runtime Engine**       | PHP 8.4+                                                                  | Typed properties, performa tinggi, dan dukungan ekstensi modern            |
+| **View & Rendering**     | Blade Template                                                            | Rendering halaman Web, Mobile, Admin, & komponen modal/toast terstruktur   |
+| **Styling Engine**       | [Tailwind CSS v4](https://tailwindcss.com/) & Vite 6                      | Utility-first CSS engine responsif dan terkompilasi cepat                  |
+| **Client Interactivity** | Vanilla JavaScript                                                        | Keranjang lokal (`localStorage`), dialog konfirmasi, salin rekening, & QRIS|
+| **Database**             | MySQL 8.4 (InnoDB)                                                        | Penyimpanan data relasional transaksional dengan `lockForUpdate()`         |
+| **Deployment & Hosting** | Docker, Nginx, & Cloudflare Tunnel                                        | Container produksi konsisten & eksposur HTTPS aman                         |
+| **Dev & Collab Tools**   | Git, GitHub, VSCode, Lark Base, Figma                                     | Version control, project control, dan desain UI/UX                         |
 
 </div>
 
@@ -144,22 +144,22 @@ Dokumentasi teknis tidak dibebankan kepada satu peran khusus. Setiap anggota ber
 ## 🗺️ Peta Level Proyek (Tahapan MPPL)
 
 <div align="center">
-<img src="assets/levels.svg" alt="Peta level proyek: Level 1-4 dan WBS 1.1-7.1 selesai; 1.4, 7.2, 7.3, dan 8.1 sedang dikerjakan pada Minggu 8 dari 10" width="100%">
+<img src="assets/levels.svg" alt="Peta level proyek: seluruh Level 1-7 dan 34/34 aktivitas WBS telah selesai pada Minggu 10 dari 10" width="100%">
 </div>
 
 Klik pada masing-masing level untuk meninjau rincian pekerjaan sesuai status WBS di [Lark Base](https://zjpwcuecoylf.jp.larksuite.com/base/Zl4qbsdyeaYoJwsvF6zjJ24Cp5b?from=from_copylink):
 
 <details>
-<summary><b>⭐ LEVEL 1 — Inisiasi & Pengendalian Proyek</b> &nbsp; ▶ 1.1–1.3 Selesai · 1.4 Sedang Dikerjakan</summary>
+<summary><b>⭐ LEVEL 1 — Inisiasi & Pengendalian Proyek</b> &nbsp; ✅ Selesai (`1.1`–`1.4`)</summary>
 
 <br>
 
 - **1.1** ✅ `Selesai` (*Ruhmita*) — Kickoff, pembagian peran, dan aturan kerja.
 - **1.2** ✅ `Selesai` (*Ruhmita*) — Survei, wawancara, dan dokumentasi UMKM.
 - **1.3** ✅ `Selesai` (*Ruhmita*) — Project Charter, Stakeholder Register, dan WBS.
-- **1.4** ▶ `Sedang Dikerjakan` (*Ruhmita*, Minggu 1–10) — Pengendalian jadwal, scope, risiko, dan evaluasi sprint.
+- **1.4** ✅ `Selesai` (*Ruhmita*, Minggu 1–10) — Pengendalian jadwal, scope, risiko, dan evaluasi sprint.
 
-📄 Terkait: [Project Charter Ayamo](/docs/Project_Charter_Ayamo%20%282%29.docx)
+📄 Terkait: [Project Charter Ayamo](/docs/tahap/01-project-initiation-concept/Project_Charter_Ayamo%20%282%29.docx)
 
 </details>
 
@@ -168,7 +168,7 @@ Klik pada masing-masing level untuk meninjau rincian pekerjaan sesuai status WBS
 
 <br>
 
-- **2.3** ✅ `Selesai` (*Muhammad Rifki Aulia Pratama*) — Workspace, repository, dan inisialisasi Laravel 12 + Livewire Volt + Tailwind CSS v4.
+- **2.3** ✅ `Selesai` (*Muhammad Rifki Aulia Pratama*) — Workspace, repository, dan inisialisasi Laravel 12 + Blade + Tailwind CSS v4.
 - **2.4** ✅ `Selesai` (*Ruhmita*) — Review dan persetujuan baseline ruang lingkup.
 
 📄 Terkait: [Rencana Pengelolaan Proyek](/docs/project-management-output.md) · [Roadmap 10 Minggu](/plan/roadmap-umkm-ayamo.md)
@@ -224,38 +224,38 @@ Klik pada masing-masing level untuk meninjau rincian pekerjaan sesuai status WBS
 
 </details>
 
-<details open>
-<summary><b>🔹 LEVEL 6 — Pengujian Sistem (Testing & QA)</b> &nbsp; ▶ 8.1 Selesai · 8.2–8.4 Sedang Dikerjakan</summary>
+<details>
+<summary><b>⭐ LEVEL 6 — Pengujian Sistem (Testing & QA)</b> &nbsp; ✅ Selesai (`8.1`–`8.4`)</summary>
 
 <br>
 
 - **8.1** ✅ `Selesai` (*Rafi Alamsyah*) — Penyusunan dan pelaksanaan unit/feature test.
-- **8.2** ▶ `Sedang Dikerjakan` (*Rafi Alamsyah*) — Integration, regression, dan cross-device testing.
-- **8.3** ▶ `Sedang Dikerjakan` (*Ruhmita*) — UAT bersama pemilik UMKM.
-- **8.4** ▶ `Sedang Dikerjakan` (*Muhammad Rifki Aulia Pratama*) — Perbaikan defect dan penyesuaian UAT.
+- **8.2** ✅ `Selesai` (*Rafi Alamsyah*) — Integration, regression, dan cross-device testing.
+- **8.3** ✅ `Selesai` (*Ruhmita*) — UAT bersama pemilik UMKM & responden (skor **95,07%**).
+- **8.4** ✅ `Selesai` (*Muhammad Rifki Aulia Pratama*) — Perbaikan defect dan penyesuaian UAT.
 
 </details>
 
-<details open>
-<summary><b>🔹 LEVEL 7 — Dokumentasi Akhir & Rilis</b> &nbsp; ▶ 9.1–9.3 Sedang Dikerjakan</summary>
+<details>
+<summary><b>⭐ LEVEL 7 — Dokumentasi Akhir & Rilis</b> &nbsp; ✅ Selesai (`9.1`–`9.3`)</summary>
 
 <br>
 
-- **9.1** ▶ `Sedang Dikerjakan` (*Seluruh tim*) — Laporan akhir, user guide, dan dokumentasi teknis.
-- **9.2** ▶ `Sedang Dikerjakan` (*Muhammad Rifki Aulia Pratama*) — Deployment, seed demo, dan persiapan presentasi.
-- **9.3** ▶ `Sedang Dikerjakan` (*Ruhmita*) — Presentasi, demonstrasi, dan serah terima.
+- **9.1** ✅ `Selesai` (*Seluruh tim*) — Laporan akhir, diagram BAB IV, user guide, dan dokumentasi teknis.
+- **9.2** ✅ `Selesai` (*Muhammad Rifki Aulia Pratama*) — Deployment, seed demo, dan persiapan presentasi.
+- **9.3** ✅ `Selesai` (*Ruhmita*) — Presentasi, demonstrasi, dan serah terima.
 
 </details>
 
 ### 📊 Ringkasan Progres Proyek
 
-- [x] **Level 1 — Inisiasi (`1.1`–`1.3`):** Selesai (*Ruhmita*); pengendalian jadwal/scope/risiko (`1.4`) terus berjalan selama 10 minggu (`Sedang Dikerjakan`)
+- [x] **Level 1 — Inisiasi (`1.1`–`1.4`):** Selesai (*Ruhmita*), termasuk pengendalian jadwal, scope, risiko, dan evaluasi 10 minggu (`Selesai`)
 - [x] **Level 2 — Perencanaan & Setup (`2.3`–`2.4`):** Workspace, repository, Laravel starter, dan persetujuan baseline scope (`Selesai`)
 - [x] **Level 3 — Analisis Kebutuhan (`2.1`–`2.2`):** Analisis FR/NFR, alur bisnis, use case, dan acceptance criteria (`Selesai`)
 - [x] **Level 4 — Perancangan (`3.1`–`3.4`):** UI/UX mobile & web/admin, ERD final, arsitektur, dan standar pengembangan (`Selesai`)
 - [x] **Level 5 — Pengembangan (`4.1`–`7.3`):** Seluruh modul inti, UI/UX polishing, & hardening keamanan/performa (`Selesai`)
-- [ ] **Level 6 — Pengujian (`8.1`–`8.4`):** `8.1` unit/feature test `Selesai`; `8.2` regresi lintas perangkat, `8.3` UAT pemilik UMKM, & `8.4` perbaikan defect `Sedang Dikerjakan`
-- [ ] **Level 7 — Dokumentasi & Rilis (`9.1`–`9.3`):** Laporan akhir, user guide, deployment demo, dan serah terima `Sedang Dikerjakan`
+- [x] **Level 6 — Pengujian (`8.1`–`8.4`):** Unit/feature test, regresi lintas perangkat, UAT (95,07%), & perbaikan defect (`Selesai`)
+- [x] **Level 7 — Dokumentasi & Rilis (`9.1`–`9.3`):** Laporan akhir, PPT final, deployment demo, dan serah terima (`Selesai`)
 
 <img src="assets/divider.svg" width="100%" alt="Divider">
 
@@ -275,9 +275,10 @@ Seluruh dokumentasi teknis, manajemen proyek, dan log eksperimen disusun secara 
 |  6  | **Spesifikasi Modul & Fitur**  | [`docs/requirements/features-and-modules.md`](/docs/requirements/features-and-modules.md)                         | Rincian storefront, POS 4-tahap, pembayaran, stok, & laporan|   ✅   |
 |  7  | **Roadmap Pengembangan**       | [`plan/roadmap-umkm-ayamo.md`](/plan/roadmap-umkm-ayamo.md)                                                       | Roadmap 10 sprint, milestone, & status pelaksanaan          |   ✅   |
 |  8  | **Panduan Aset Mockup**        | [`docs/mockup/README.md`](/docs/mockup/README.md) · [`docs/mockup/mobile/README.md`](/docs/mockup/mobile/README.md)| 17 screen mockup mobile view (Figma) & aset web view        |   ✅   |
-|  9  | **Log Eksperimen & Debugging** | [`pembelajaran.md`](/pembelajaran.md)                                                                             | Catatan root cause bug, arsitektur UI, & verifikasi teknis  |   🔄   |
-| 10  | **Project Charter**            | [`docs/Project_Charter_Ayamo (2).docx`](/docs/Project_Charter_Ayamo%20%282%29.docx)                                 | Dokumen charter awal proyek MPPL                            |   ✅   |
-| 11  | **Project Control Lark Base**  | [Buka Lark Base Ayamo](https://zjpwcuecoylf.jp.larksuite.com/base/Zl4qbsdyeaYoJwsvF6zjJ24Cp5b?from=from_copylink) | Jadwal, PIC, effort, biaya, dan risk register               |   🔄   |
+|  9  | **Diagram Sistem & Gantt**     | [`docs/diagrams/`](/docs/diagrams) · [`docs/gantt_chart_proyek_ayamo.png`](/docs/gantt_chart_proyek_ayamo.png)   | ERD, Flowchart, Use Case, Activity, Sequence, & Gantt Final |   ✅   |
+| 10  | **Deliverable Penutupan**      | [`Laporan Akhir.docx`](/docs/tahap/05-project-closure/Laporan%20Akhir.docx) · [`PPT Final`](/docs/tahap/05-project-closure/PPT%20Finalisasi%20Proyek%20Ayamo.pptx) · [`Data UAT`](/docs/tahap/05-project-closure/AYAMO%20UAT%20Testing.xlsx) | Laporan akhir, presentasi final, & hasil rekap UAT          |   ✅   |
+| 11  | **Project Charter**            | [`Project_Charter_Ayamo (2).docx`](/docs/tahap/01-project-initiation-concept/Project_Charter_Ayamo%20%282%29.docx)| Dokumen charter inisiasi proyek MPPL                        |   ✅   |
+| 12  | **Project Control Lark Base**  | [Buka Lark Base Ayamo](https://zjpwcuecoylf.jp.larksuite.com/base/Zl4qbsdyeaYoJwsvF6zjJ24Cp5b?from=from_copylink) | Jadwal, PIC, effort, biaya, dan risk register               |   ✅   |
 
 <details>
 <summary><b>📁 Struktur Direktori Repositori</b></summary>
@@ -309,10 +310,13 @@ Kelompok-17/
 │   ├── resources/                  # Blade views, components (<x-modal-*>), CSS & JS
 │   └── routes/                     # web.php (Web, Mobile, Admin)
 ├── assets/                         # Aset visual dokumentasi (banner, divider, footer, levels.svg)
-├── docs/                           # Dokumentasi sistem, mockup Figma, & Project Charter
+├── docs/                           # Dokumentasi sistem, diagram BAB IV, mockup, & tahap MPPL
+│   ├── diagrams/                   # ERD, Flowchart, Use Case, Activity, & Sequence Diagram
 │   ├── mockup/                     # Mockup UI/UX mobile/ & web/
 │   ├── requirements/               # architecture.md, database.md, features-and-modules.md, standards
 │   ├── survey/                     # Dokumentasi foto survei UMKM
+│   ├── tahap/                      # Deliverable per tahap (Initiation, Monitoring, Closure)
+│   ├── gantt_chart_proyek_ayamo.png
 │   └── project-management-output.md
 └── plan/                           # Rencana kerja sprint backlog
     └── roadmap-umkm-ayamo.md

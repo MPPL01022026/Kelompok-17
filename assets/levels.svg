@@ -1,17 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 160" width="100%" height="100%" fill="none" role="img" aria-labelledby="level-title level-desc">
   <title id="level-title">Peta Level Proyek Ayamo</title>
-  <desc id="level-desc">Inisiasi, perencanaan, analisis, dan desain telah selesai. Pengembangan aktif pada minggu kelima dari sepuluh minggu.</desc>
+  <desc id="level-desc">Seluruh 7 tahapan proyek Ayamo (Inisiasi, Perencanaan, Analisis, Desain, Pengembangan, Pengujian, dan Rilis) telah selesai pada Minggu 10 dari 10.</desc>
   <defs>
     <linearGradient id="road-grad" x1="0%" y1="0%" x2="100%" y2="0%">
       <stop offset="0%" stop-color="#EA580C"/>
-      <stop offset="100%" stop-color="#F59E0B"/>
+      <stop offset="70%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#16A34A"/>
     </linearGradient>
   </defs>
   <rect width="1200" height="160" rx="16" fill="#1C1917"/>
-  <rect x="500" y="12" width="200" height="28" rx="14" fill="#431407" stroke="#F59E0B" stroke-width="1.5"/>
-  <text x="600" y="31" text-anchor="middle" fill="#FED7AA" font-family="'Segoe UI', sans-serif" font-size="12" font-weight="700" letter-spacing="1">MINGGU 5 DARI 10</text>
-  <line x1="120" y1="80" x2="1080" y2="80" stroke="#44403C" stroke-width="4" stroke-dasharray="8 8"/>
-  <line x1="120" y1="80" x2="760" y2="80" stroke="url(#road-grad)" stroke-width="4"/>
+  <rect x="470" y="12" width="260" height="28" rx="14" fill="#14532D" stroke="#22C55E" stroke-width="1.5"/>
+  <text x="600" y="31" text-anchor="middle" fill="#DCFCE7" font-family="'Segoe UI', sans-serif" font-size="12" font-weight="700" letter-spacing="1">MINGGU 10 DARI 10 · SELESAI</text>
+  <line x1="120" y1="80" x2="1080" y2="80" stroke="url(#road-grad)" stroke-width="4"/>
   <!-- Stage 1 -->
   <circle cx="120" cy="80" r="24" fill="#EA580C"/>
   <text x="120" y="86" text-anchor="middle" fill="#FFFFFF" font-family="'Segoe UI', sans-serif" font-size="14" font-weight="bold">1</text>
@@ -31,13 +31,13 @@
   <!-- Stage 5 -->
   <circle cx="760" cy="80" r="24" fill="#F59E0B"/>
   <text x="760" y="86" text-anchor="middle" fill="#1C1917" font-family="'Segoe UI', sans-serif" font-size="14" font-weight="bold">5</text>
-  <text x="760" y="125" text-anchor="middle" fill="#FDE047" font-family="'Segoe UI', sans-serif" font-size="12" font-weight="600">Dev ▶</text>
+  <text x="760" y="125" text-anchor="middle" fill="#FDE047" font-family="'Segoe UI', sans-serif" font-size="12" font-weight="600">Dev ✅</text>
   <!-- Stage 6 -->
-  <circle cx="920" cy="80" r="20" fill="#292524" stroke="#78716C" stroke-width="2"/>
-  <text x="920" y="86" text-anchor="middle" fill="#A8A29E" font-family="'Segoe UI', sans-serif" font-size="13">6</text>
-  <text x="920" y="125" text-anchor="middle" fill="#A8A29E" font-family="'Segoe UI', sans-serif" font-size="12">Testing</text>
+  <circle cx="920" cy="80" r="24" fill="#F59E0B"/>
+  <text x="920" y="86" text-anchor="middle" fill="#1C1917" font-family="'Segoe UI', sans-serif" font-size="14" font-weight="bold">6</text>
+  <text x="920" y="125" text-anchor="middle" fill="#FDE047" font-family="'Segoe UI', sans-serif" font-size="12" font-weight="600">Testing ✅</text>
   <!-- Stage 7 -->
-  <circle cx="1080" cy="80" r="20" fill="#292524" stroke="#78716C" stroke-width="2"/>
-  <text x="1080" y="86" text-anchor="middle" fill="#A8A29E" font-family="'Segoe UI', sans-serif" font-size="13">7</text>
-  <text x="1080" y="125" text-anchor="middle" fill="#A8A29E" font-family="'Segoe UI', sans-serif" font-size="12">Rilis</text>
+  <circle cx="1080" cy="80" r="24" fill="#16A34A"/>
+  <text x="1080" y="86" text-anchor="middle" fill="#FFFFFF" font-family="'Segoe UI', sans-serif" font-size="14" font-weight="bold">7</text>
+  <text x="1080" y="125" text-anchor="middle" fill="#86EFAC" font-family="'Segoe UI', sans-serif" font-size="12" font-weight="600">Rilis ✅</text>
 </svg>
