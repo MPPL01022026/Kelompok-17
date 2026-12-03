@@ -29,8 +29,8 @@ Dokumen ini menjadi baseline jadwal, tanggung jawab, estimasi usaha, biaya, dan 
 | 6 | 29 Oktober-4 November 2026 | Keranjang, checkout, dan order | Alur pemesanan dan metode pembayaran manual | ✅ Selesai |
 | 7 | 5-11 November 2026 | Transaksi, statistik, dan stok | Riwayat transaksi, analitik, stok dasar | ✅ Selesai |
 | 8 | 12-18 November 2026 | Integrasi dan hardening | Integrasi modul (`7.1`), UI/UX polishing (`7.2`), & hardening performa/keamanan (`7.3`) | ✅ Selesai |
-| 9 | 19-25 November 2026 | Testing dan UAT | Unit/feature test (`8.1`) selesai; regresi (`8.2`) & UAT pemilik (`8.3`) sedang dikerjakan | ▶ Sedang Dikerjakan |
-| 10 | 26 November-2 Desember 2026 | Perbaikan, dokumentasi, dan rilis | Perbaikan UAT (`8.4`), laporan akhir (`9.1`), serta deployment & demo (`9.2`-`9.3`) | ▶ Sedang Dikerjakan |
+| 9 | 19-25 November 2026 | Testing dan UAT | Unit/feature test (`8.1`), regresi & cross-device (`8.2`), serta UAT pemilik UMKM (`8.3`) | ✅ Selesai |
+| 10 | 26 November-2 Desember 2026 | Perbaikan, dokumentasi, dan rilis | Perbaikan UAT (`8.4`), laporan akhir (`9.1`), serta deployment & demo (`9.2`-`9.3`) | ✅ Selesai |
 
 ### 2.2 Daftar Aktivitas dan Dependensi
 
@@ -39,7 +39,7 @@ Dokumen ini menjadi baseline jadwal, tanggung jawab, estimasi usaha, biaya, dan 
 | 1.1 | 1 | Selesai | Kickoff, pembagian peran, dan aturan kerja | 1 hari | 2026-09-24 | 2026-09-24 | - | Ruhmita | Struktur tim dan aturan kerja |
 | 1.2 | 1 | Selesai | Survei, wawancara, dan dokumentasi UMKM | 2 hari | 2026-09-25 | 2026-09-26 | 1.1 | Ruhmita | Catatan kebutuhan bisnis |
 | 1.3 | 1 | Selesai | Project Charter, Stakeholder Register, dan WBS | 4 hari | 2026-09-27 | 2026-09-30 | 1.2 | Ruhmita | Baseline inisiasi proyek |
-| 1.4 | 1-10 | Sedang Dikerjakan | Pengendalian jadwal, scope, risiko, dan evaluasi sprint | 10 minggu | 2026-09-24 | 2026-12-02 | 1.1 | Ruhmita | Catatan evaluasi dan pembaruan baseline |
+| 1.4 | 1-10 | Selesai | Pengendalian jadwal, scope, risiko, dan evaluasi sprint | 10 minggu | 2026-09-24 | 2026-12-02 | 1.1 | Ruhmita | Catatan evaluasi dan pembaruan baseline |
 | 2.1 | 2 | Selesai | Analisis kebutuhan fungsional dan nonfungsional | 3 hari | 2026-10-01 | 2026-10-03 | 1.2 | Ruhmita | Spesifikasi kebutuhan |
 | 2.2 | 2 | Selesai | Pemodelan alur bisnis, use case, dan acceptance criteria | 3 hari | 2026-10-02 | 2026-10-04 | 2.1 | Ruhmita | Alur sistem dan kriteria penerimaan |
 | 2.3 | 2 | Selesai | Workspace, repository, dan inisialisasi Laravel | 2 hari | 2026-10-01 | 2026-10-02 | 1.1 | Muhammad Rifki Aulia Pratama | Starter project dapat dijalankan |
@@ -64,12 +64,12 @@ Dokumen ini menjadi baseline jadwal, tanggung jawab, estimasi usaha, biaya, dan 
 | 7.2 | 8 | Selesai | UI/UX polishing dan aksesibilitas dasar | 5 hari | 2026-11-14 | 2026-11-18 | 5.1,6.2,6.3 | Rafi Alamsyah, Fazah Rizki Fatahillah | UI konsisten dan responsif |
 | 7.3 | 8-9 | Selesai | Hardening keamanan dan optimasi performa | 4 hari | 2026-11-16 | 2026-11-19 | 7.1 | Muhammad Rifki Aulia Pratama | Build kandidat pengujian |
 | 8.1 | 9 | Selesai | Penyusunan dan pelaksanaan unit/feature test | 4 hari | 2026-11-19 | 2026-11-22 | 7.1 | Rafi Alamsyah | Hasil pengujian modul |
-| 8.2 | 9 | Sedang Dikerjakan | Integration, regression, dan cross-device testing | 4 hari | 2026-11-21 | 2026-11-24 | 7.2,7.3,8.1 | Rafi Alamsyah | Defect log dan hasil regresi |
-| 8.3 | 9 | Sedang Dikerjakan | UAT bersama pemilik UMKM | 1 hari | 2026-11-25 | 2026-11-25 | 8.2 | Ruhmita | Berita acara dan masukan UAT |
-| 8.4 | 9-10 | Sedang Dikerjakan | Perbaikan defect dan penyesuaian UAT | 4 hari | 2026-11-25 | 2026-11-28 | 8.3 | Muhammad Rifki Aulia Pratama | Release candidate |
-| 9.1 | 9-10 | Sedang Dikerjakan | Laporan akhir, user guide, dan dokumentasi teknis | 7 hari | 2026-11-24 | 2026-11-30 | 8.1 | Seluruh tim | Dokumen akhir proyek |
-| 9.2 | 10 | Sedang Dikerjakan | Deployment, seed demo, dan persiapan presentasi | 3 hari | 2026-11-29 | 2026-12-01 | 8.4,9.1 | Muhammad Rifki Aulia Pratama | Sistem demo siap |
-| 9.3 | 10 | Sedang Dikerjakan | Presentasi, demonstrasi, dan serah terima | 1 hari | 2026-12-02 | 2026-12-02 | 9.2 | Ruhmita | Proyek ditutup |
+| 8.2 | 9 | Selesai | Integration, regression, dan cross-device testing | 4 hari | 2026-11-21 | 2026-11-24 | 7.2,7.3,8.1 | Rafi Alamsyah | Defect log dan hasil regresi |
+| 8.3 | 9 | Selesai | UAT bersama pemilik UMKM | 1 hari | 2026-11-25 | 2026-11-25 | 8.2 | Ruhmita | Berita acara dan masukan UAT |
+| 8.4 | 9-10 | Selesai | Perbaikan defect dan penyesuaian UAT | 4 hari | 2026-11-25 | 2026-11-28 | 8.3 | Muhammad Rifki Aulia Pratama | Release candidate |
+| 9.1 | 9-10 | Selesai | Laporan akhir, user guide, dan dokumentasi teknis | 7 hari | 2026-11-24 | 2026-11-30 | 8.1 | Seluruh tim | Dokumen akhir proyek |
+| 9.2 | 10 | Selesai | Deployment, seed demo, dan persiapan presentasi | 3 hari | 2026-11-29 | 2026-12-01 | 8.4,9.1 | Muhammad Rifki Aulia Pratama | Sistem demo siap |
+| 9.3 | 10 | Selesai | Presentasi, demonstrasi, dan serah terima | 1 hari | 2026-12-02 | 2026-12-02 | 9.2 | Ruhmita | Proyek ditutup |
 
 ### 2.3 Milestone
 
@@ -80,8 +80,8 @@ Dokumen ini menjadi baseline jadwal, tanggung jawab, estimasi usaha, biaya, dan 
 | MS-03 | Baseline desain selesai | 2026-10-14 | UI/UX, ERD, dan arsitektur siap menjadi acuan | ✅ Tercapai |
 | MS-04 | Versi alpha selesai | 2026-11-06 | Produk, customer panel, order, pembayaran, dan stok inti berjalan | ✅ Tercapai |
 | MS-05 | Versi beta terintegrasi | 2026-11-18 | Seluruh modul inti terhubung (`7.1`), UI/UX polishing (`7.2`), dan hardening (`7.3`) selesai | ✅ Tercapai |
-| MS-06 | UAT selesai | 2026-11-25 | Unit/feature test (`8.1`) selesai; regresi (`8.2`) & UAT pemilik (`8.3`) sedang dikerjakan | ▶ Sedang Dikerjakan |
-| MS-07 | Rilis dan penutupan | 2026-12-02 | Perbaikan UAT (`8.4`), laporan akhir (`9.1`), dan deployment/serah terima (`9.2`-`9.3`) sedang dikerjakan | ▶ Sedang Dikerjakan |
+| MS-06 | UAT selesai | 2026-11-25 | Unit/feature test (`8.1`), regresi (`8.2`), & UAT pemilik (`8.3`) selesai | ✅ Tercapai |
+| MS-07 | Rilis dan penutupan | 2026-12-02 | Perbaikan UAT (`8.4`), laporan akhir (`9.1`), dan deployment/serah terima (`9.2`-`9.3`) selesai | ✅ Tercapai |
 
 ### 2.4 Gantt Chart
 

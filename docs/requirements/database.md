@@ -1,249 +1,214 @@
-# 🗄️ Skema Basis Data (Database Schema) Sistem Ayamo — v2.1
+# Skema Basis Data (Database Schema) Sistem Ayamo
 
-Dokumen ini adalah revisi skema basis data Ayamo untuk alur baru: **pelanggan tanpa login**, pembayaran **Tunai / Transfer (Bank & QRIS statis)** yang diverifikasi lewat WhatsApp, dan **aplikasi admin terpisah** (lihat penjualan + CRUD menu) yang memakai database yang sama.
+Dokumen ini mendokumentasikan **skema basis data terimplementasi** pada aplikasi Ayamo (Laravel 12 · MySQL 8.4 / InnoDB) beserta catatan perancangan **iterasi lanjutan (target v2.1)** untuk laporan akhir **BAB IV (4.2.1 ERD & 4.2.2 Struktur Tabel Database)**.
 
-> **Pembaruan 14 November 2026:** selain penanda `stock_reserved` (`2026_11_02_052334_add_stock_reserved_to_orders_table.php`), kolom `settings.value` diperlebar menjadi `TEXT` melalui `2026_11_14_000001_widen_settings_value_to_text.php` untuk menampung konfigurasi JSON `payment_channel` multi-rekening dan pengaturan fleksibel. Generator kode pesanan `Order::generateCode()` juga telah diperbarui ke format anti-collision `AYM-YYMMDD-XXXX`.
+> **Pembaruan Akhir (BAB IV):** Seluruh skema di bawah telah diverifikasi langsung terhadap `app/database/migrations/` (4 migrasi domain Ayamo + 3 migrasi bawaan Laravel 12) dan Eloquent models di `app/app/Models/`. Perubahan terakhir mencakup flag atomik `orders.stock_reserved` (`2026_11_02_052334_add_stock_reserved_to_orders_table.php`), pelebaran `settings.value` ke `TEXT` (`2026_11_14_000001_widen_settings_value_to_text.php`), dan generator kode pesanan `AYM-YYMMDD-XXXX` (`Order::generateCode()`).
 
-### Status implementasi skema
+### Ringkasan Implementasi Skema Aktif vs Iterasi Lanjutan (Target v2.1)
 
-Dokumen ini memuat perbandingan antara **implementasi aktif di `app/database/migrations/`** dan **skema target v2.1** beserta persyaratan integritas yang wajib dipertahankan:
+| Area                                  | Implementasi aktif (`app/database/migrations/`)                                                                                                                                                                                       | Catatan Iterasi Lanjutan (Target v2.1 — Belum Dimigrasikan)                                          |
+| :------------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :--------------------------------------------------------------------------------------------------- |
+| Katalog produk (`products`)           | `id` (`VARCHAR(255)` PK), `name`, `category`, `price`, `stock`, `description`, `image_url`, `active`, timestamps (8 menu default via `Product::DEFAULT_PRODUCTS`, fallback `cat-paha.png` -> `/img/cat-dada.png`)                     | Tambah `group_name`, `is_available`, `sort_order` jika diperlukan fase lanjut                        |
+| Pesanan & status (`orders`)           | `id` (`AYM-YYMMDD-XXXX`), `customer_name`, `phone`, `items` (`JSON`), `total`, `note`, `payment_method`, `status` (`pending` \| `processing` \| `ready` \| `confirmed` \| `cancelled`), `stock_reserved`, `INDEX(status, created_at)` | Normalisasi tabel `order_items` & kolom terpisah `tracking_token`/`unique_code` pada fase berikutnya |
+| Buku kas / transaksi (`transactions`) | Tabel aktif `transactions` (`id`, `source` `'online'` \| `'manual'`, `customer_name`, `items` `JSON`, `total`, timestamps); disinkronkan `1 : 0..1` lewat `Admin\OrderController` (`'order-' . orders.id`)                            | Penyatuan laporan ke query `order_items` apabila tabel ternormalisasi diadopsi                       |
+| Pengaturan (`settings`)               | Tabel `settings` (`key` PK `VARCHAR(255)`, `value` `TEXT nullable`, `updated_at` `CURRENT_TIMESTAMP`); menyimpan 8 key utama (`Settings::DEFAULT_SETTINGS`) + key fleksibel JSON multi-rekening                                       | Dikelola via form terstruktur & panel key-value admin                                                |
+| Keamanan login (`login_attempts`)     | Tabel `login_attempts` (`identifier` PK, `attempts`, `locked_until`, timestamps)                                                                                                                                                      | Tetap dipertahankan                                                                                  |
+| Tabel bawaan Laravel 12               | `users`, `password_reset_tokens`, `sessions`, `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs`                                                                                                                            | Infrastruktur sesi, autentikasi admin, cache, dan antrean                                            |
 
-| Area | Implementasi aktif saat ini | Target v2.1 / Catatan |
-| :--- | :--- | :--- |
-| Katalog produk (`products`) | `id` (slug/UUID), `name`, `category`, `price`, `stock`, `description`, `image_url`, `active` (8 menu default via `Product::DEFAULT_PRODUCTS` + fallback `/img/cat-paha.png` -> `/img/cat-dada.png`) | Tambah `group_name`, `is_available`, `sort_order` jika diperlukan fase lanjut |
-| Pesanan & status (`orders`) | `id` (`AYM-YYMMDD-XXXX` via `Order::generateCode()`), `customer_name`, `phone`, `items` (JSON), `total`, `note`, `payment_method`, `status` (`pending` \| `processing` \| `ready` \| `confirmed` \| `cancelled`), `stock_reserved` | Normalisasi `order_items` & kolom terpisah `tracking_token`/`unique_code` pada iterasi berikutnya |
-| Rekap penjualan (`transactions`) | Tabel `transactions` aktif menampung transaksi POS (`source = 'manual'`) dan pesanan terkonfirmasi (`id = 'order-<order_id>'`, `source = 'online'`) | Terintegrasi 4-tahap lewat `Admin\OrderController@updateStatus` |
-| Pengaturan (`settings`) | Tabel `settings` (`key` PK `VARCHAR`, `value` `TEXT` via migrasi `2026_11_14_000001_widen_settings_value_to_text.php`); menyimpan 8 protected keys (`Settings::DEFAULT_SETTINGS`) + key-value kustom fleksibel | Dikelola via form terstruktur & panel KV fleksibel admin |
-| Keamanan login (`login_attempts`) | Tabel `login_attempts` aktif melacak percobaan gagal & `locked_until` | Tetap dipertahankan |
-| Seeder pengujian (`UmkmTestingSeeder`) | Dipanggil `DatabaseSeeder`; mengisi 8+ default & 3 key fleksibel (`promo_text`, `instagram_handle`, `free_packaging_min`), 15 `orders`, 19 `transactions`, 2 `login_attempts` uji, **tanpa** mengisi/mengubah tabel `products` | Menjaga data katalog uji tetap terpisah |
-
-Bagian target v2.1 yang belum memiliki migration tidak boleh dianggap sudah tersedia di database deployment.
+Bagian rencana target v2.1 belum memiliki migration aktif dan dipisahkan secara jelas sebagai acuan pengembangan berikutnya.
 
 ---
 
-## 1. Diagram Relasi Entitas (ERD)
+## 1. Entity Relationship Diagram (ERD)
+
+![Entity Relationship Diagram Sistem Ayamo](../diagrams/erd_sistem_ayamo.png)
+
+_(Skrip generator PNG: [generate_erd.py](../generate_erd.py))_
 
 ```mermaid
 erDiagram
-    USERS ||--o{ ORDERS : "memverifikasi pembayaran"
-    ORDERS ||--|{ ORDER_ITEMS : "berisi"
-    PRODUCTS ||--o{ ORDER_ITEMS : "dipesan sebagai"
+    PRODUCTS }o--o{ ORDERS : "M:N snapshot items JSON & lockForUpdate()"
+    ORDERS ||--o| TRANSACTIONS : "1:0..1 sinkronisasi via 'order-' + orders.id (status = confirmed)"
+    PRODUCTS }o--o{ TRANSACTIONS : "M:N kasir POS manual (source = manual)"
 
     PRODUCTS {
-        string id PK "Slug unik (e.g. paha-atas)"
-        string name "Nama Produk"
-        string group_name "Grup tampilan (e.g. Paha Ayam), nullable"
-        string category "Ayam / Camilan"
-        unsigned_int price "Harga Jual (Rp)"
-        unsigned_int stock "Stok, NULL = tidak dilacak"
-        text description "Deskripsi"
-        string image_url "Path / URL Foto"
-        boolean is_available "Habis sementara / tersedia"
-        boolean active "Tampil di etalase / diarsipkan"
-        smallint sort_order "Urutan tampil"
-        timestamp created_at
-        timestamp updated_at
+        varchar id PK "Slug unik / UUID"
+        varchar name "Nama Produk"
+        varchar category "Kategori (Ayam / Camilan)"
+        int_unsigned price "Harga Jual (Rp)"
+        int_unsigned stock "Stok saat ini (default 0)"
+        text description "Deskripsi produk"
+        varchar image_url "Path gambar (default '')"
+        boolean active "Status aktif di katalog (default true)"
+        timestamp created_at "Nullable"
+        timestamp updated_at "Nullable"
     }
 
     ORDERS {
-        char id PK "UUID v4"
-        string code UK "Kode tampil (e.g. AYM-0123)"
-        string tracking_token UK "Token acak untuk link status"
-        string customer_name "Nama Pemesan"
-        string phone "WhatsApp (format 62xxx)"
-        text note "Catatan pelanggan"
-        string source "online / manual"
-        unsigned_int subtotal "Jumlah harga item (Rp)"
-        smallint unique_code "Kode unik transfer (0 untuk tunai)"
-        unsigned_int total "subtotal + unique_code"
-        string payment_method "cash / transfer"
-        string payment_channel "bank / qris (NULL jika tunai)"
-        string payment_status "unpaid / paid"
-        timestamp paid_at "Waktu pembayaran terverifikasi"
-        bigint verified_by FK "users.id admin pemverifikasi"
-        string status "pending / processing / ready / completed / cancelled"
-        boolean stock_reserved "Stok sudah dialokasikan, default false"
-        string cancel_reason "Alasan batal"
-        timestamp expires_at "Batas waktu bayar transfer"
-        timestamp created_at
-        timestamp updated_at
+        varchar id PK "Kode pesanan (AYM-YYMMDD-XXXX)"
+        varchar customer_name "Nama Pemesan"
+        varchar phone "Nomor WhatsApp"
+        json items "Snapshot array item pesanan"
+        int_unsigned total "Total nominal (Rp)"
+        text note "Catatan pelanggan (nullable)"
+        varchar payment_method "Metode bayar (default 'whatsapp')"
+        varchar status "IDX: pending|processing|ready|confirmed|cancelled"
+        boolean stock_reserved "Alokasi stok atomik (default false)"
+        timestamp created_at "IDX(status, created_at)"
+        timestamp updated_at "Nullable"
     }
 
-    ORDER_ITEMS {
-        bigint id PK
-        char order_id FK "orders.id"
-        string product_id FK "products.id (nullable)"
-        string product_name "Snapshot nama"
-        unsigned_int unit_price "Snapshot harga satuan"
-        smallint quantity "Jumlah"
-        unsigned_int subtotal "unit_price x quantity"
+    TRANSACTIONS {
+        varchar id PK "'order-' + orders.id | UUID (manual)"
+        varchar source "'online' | 'manual'"
+        varchar customer_name "Nama pelanggan / POS"
+        json items "Snapshot array item terjual"
+        int_unsigned total "Total transaksi (Rp)"
+        timestamp created_at "Nullable"
+        timestamp updated_at "Nullable"
     }
 
-    STORE_SETTINGS {
-        string key PK "e.g. bank_account_number"
-        text value "Nilai pengaturan"
-        timestamp updated_at
+    SETTINGS {
+        varchar key PK "Kunci konfigurasi (e.g. payment_channel)"
+        text value "Nilai teks / JSON (nullable)"
+        timestamp updated_at "DEFAULT CURRENT_TIMESTAMP"
     }
 
     LOGIN_ATTEMPTS {
-        string identifier PK "Username / IP admin"
-        unsigned_int attempts "Jumlah gagal"
-        timestamp locked_until "Lockout"
-        timestamp created_at
-        timestamp updated_at
-    }
-
-    USERS {
-        bigint id PK
-        string name "Nama Admin"
-        string email "Email"
-        timestamp email_verified_at
-        string password "Hashed Password"
-        string role "owner / staff"
-        string remember_token
-        timestamp created_at
-        timestamp updated_at
+        varchar identifier PK "Identifier login (username / IP)"
+        int_unsigned attempts "Jumlah gagal (default 0)"
+        timestamp locked_until "Batas waktu lockout (nullable)"
+        timestamp created_at "Nullable"
+        timestamp updated_at "Nullable"
     }
 ```
 
+### Karakteristik Relasi Level Aplikasi
+
+1. **`products` — `orders` (`M:N`, Non-FK JSON Snapshot):** Rincian menu yang dipesan disimpan sebagai array JSON tervalidasi di kolom `orders.items`. Pendekatan ini mengunci harga dan nama menu pada saat checkout (_price & name snapshot_) sehingga perubahan harga di tabel `products` tidak mengubah histori nominal pesanan lama, sembari menjaga konsistensi stok via `SELECT ... FOR UPDATE` (`lockForUpdate()`) dan penanda `orders.stock_reserved`.
+2. **`orders` — `transactions` (`1 : 0..1`, Relasi Aplikasi Deterministik):** Sebuah pesanan online (`orders`) menghasilkan paling banyak satu entri buku kas (`transactions`) dengan kunci primer `'order-' . orders.id` dan `source = 'online'` ketika status diubah menjadi `confirmed` (`Admin\OrderController`). Jika pesanan dibatalkan atau status dikembalikan dari `confirmed`, entri terkait dihapus secara otomatis.
+3. **`products` — `transactions` (`M:N`, Kasir POS Manual):** Pencatatan penjualan tatap muka oleh admin (`Admin\TransactionController`) membuat entri `transactions` ber-ID `UUID` dengan `source = 'manual'` sekaligus mengurangi `products.stock` secara atomik dengan `lockForUpdate()`.
+
 ---
 
-## 2. Rincian Skema Tabel
+## 2. Struktur Tabel Database
 
 ### A. Tabel `products`
-Katalog menu. Menu awal ada 6 item; **Paha Ayam dipisah jadi 2 baris** (Atas & Bawah) supaya stok dan harga masing-masing bisa diatur sendiri.
 
-| Kolom | Tipe Data | Nullable | Keterangan |
-| :--- | :--- | :--- | :--- |
-| `id` | `VARCHAR(100)` | No | Primary Key (slug, misal `paha-atas`) |
-| `name` | `VARCHAR(255)` | No | Nama item (misal *Paha Atas*) |
-| `group_name` | `VARCHAR(255)` | Yes | Untuk menggabungkan varian di UI (misal *Paha Ayam*) |
-| `category` | `VARCHAR(50)` | No | `Ayam` atau `Camilan` |
-| `price` | `INT UNSIGNED` | No | Harga dalam Rupiah |
-| `stock` | `INT UNSIGNED` | Yes | Sisa stok; `NULL` = tidak dilacak |
-| `description` | `TEXT` | Yes | Deskripsi rasa/isi |
-| `image_url` | `VARCHAR(255)` | Yes | Path foto |
-| `is_available` | `BOOLEAN` | No | `false` = tampil tapi tombol pesan nonaktif (habis sementara), default `true` |
-| `active` | `BOOLEAN` | No | `false` = diarsipkan (tidak tampil), default `true` |
-| `sort_order` | `SMALLINT` | No | Urutan tampil, default `0` |
-| `created_at` / `updated_at` | `TIMESTAMP` | Yes | Audit waktu |
+Menyimpan master katalog menu yang ditampilkan di etalase web/mobile dan dikelola lewat CRUD admin (`App\Models\Product`).
 
-*Indeks:* `(active, category, sort_order)` untuk query etalase.
-
-**Seed menu awal**
-
-| id | name | group_name | category | price |
-| :--- | :--- | :--- | :--- | :--- |
-| `dada` | Dada Ayam | — | Ayam | 18000 |
-| `sayap` | Sayap Ayam | — | Ayam | *(isi)* |
-| `paha-atas` | Paha Atas | Paha Ayam | Ayam | 16000 |
-| `paha-bawah` | Paha Bawah | Paha Ayam | Ayam | *(isi)* |
-| `ceker` | Ceker Ayam | — | Ayam | *(isi)* |
-| `hati` | Hati Ayam | — | Ayam | *(isi)* |
-| `bakso-goreng-stick` | Bakso Goreng Stick | — | Camilan | 12000 |
-
----
+| Kolom         | Tipe Data      | Nullable | Default / Constraint | Keterangan                            |
+| :------------ | :------------- | :------- | :------------------- | :------------------------------------ |
+| `id`          | `VARCHAR(255)` | No       | **Primary Key**      | Identifier slug/UUID produk           |
+| `name`        | `VARCHAR(255)` | No       | —                    | Nama produk                           |
+| `category`    | `VARCHAR(255)` | No       | —                    | Kategori (`Ayam` / `Camilan`)         |
+| `price`       | `INT UNSIGNED` | No       | —                    | Harga satuan dalam Rupiah             |
+| `stock`       | `INT UNSIGNED` | No       | `0`                  | Jumlah stok tersedia                  |
+| `description` | `TEXT`         | No       | —                    | Deskripsi produk                      |
+| `image_url`   | `VARCHAR(255)` | No       | `''`                 | URL/path foto produk                  |
+| `active`      | `BOOLEAN`      | No       | `true` (`1`)         | Menentukan tampil tidaknya di etalase |
+| `created_at`  | `TIMESTAMP`    | Yes      | `NULL`               | Waktu dibuat                          |
+| `updated_at`  | `TIMESTAMP`    | Yes      | `NULL`               | Waktu diperbarui                      |
 
 ### B. Tabel `orders`
-Satu baris per pesanan dari pelanggan (online) atau diinput admin (manual/walk-in). **Status pesanan dan status pembayaran dipisah** karena siklusnya beda.
 
-| Kolom | Tipe Data | Nullable | Keterangan |
-| :--- | :--- | :--- | :--- |
-| `id` | `CHAR(36)` | No | Primary Key (UUID v4) |
-| `code` | `VARCHAR(20)` | No | **Unique.** Kode pendek untuk kasir/WA (misal `AYM-0123`) |
-| `tracking_token` | `VARCHAR(32)` | No | **Unique.** Token acak untuk link status pelanggan |
-| `customer_name` | `VARCHAR(255)` | No | Nama pemesan |
-| `phone` | `VARCHAR(20)` | No | WhatsApp, disimpan format `62xxxxxxxxxx` |
-| `note` | `TEXT` | Yes | Catatan pelanggan |
-| `source` | `VARCHAR(20)` | No | `online` / `manual`, default `online` |
-| `subtotal` | `INT UNSIGNED` | No | Total harga item |
-| `unique_code` | `SMALLINT UNSIGNED` | No | Kode unik transfer 1–999; `0` untuk tunai |
-| `total` | `INT UNSIGNED` | No | `subtotal + unique_code`, nominal yang harus dibayar |
-| `payment_method` | `VARCHAR(20)` | No | `cash` / `transfer` |
-| `payment_channel` | `VARCHAR(20)` | Yes | `bank` / `qris`; `NULL` jika tunai |
-| `payment_status` | `VARCHAR(20)` | No | `unpaid` / `paid`, default `unpaid` |
-| `paid_at` | `TIMESTAMP` | Yes | Saat admin memverifikasi / kasir menerima uang |
-| `verified_by` | `BIGINT UNSIGNED` | Yes | FK `users.id` (admin yang memverifikasi) |
-| `status` | `VARCHAR(20)` | No | `pending` → `processing` → `ready` → `completed`, atau `cancelled` |
-| `stock_reserved` | `BOOLEAN` | No | `true` jika seluruh stok item sudah dialokasikan; default `false` untuk kompatibilitas pesanan lama |
-| `cancel_reason` | `VARCHAR(255)` | Yes | Alasan pembatalan |
-| `expires_at` | `TIMESTAMP` | Yes | Batas bayar untuk transfer; lewat batas → otomatis `cancelled` |
-| `created_at` / `updated_at` | `TIMESTAMP` | Yes | Audit waktu |
+Menyimpan seluruh pesanan online pelanggan beserta snapshot keranjang, metode pembayaran, status pemrosesan, dan flag reservasi stok (`App\Models\Order`).
 
-*Indeks:* `(status, created_at)` untuk antrean dashboard, `(payment_status, paid_at)` untuk laporan penjualan, `(phone)` untuk pencarian.
+| Kolom            | Tipe Data      | Nullable | Default / Constraint | Keterangan                                                           |
+| :--------------- | :------------- | :------- | :------------------- | :------------------------------------------------------------------- |
+| `id`             | `VARCHAR(255)` | No       | **Primary Key**      | Kode order anti-collision `AYM-YYMMDD-XXXX`                          |
+| `customer_name`  | `VARCHAR(255)` | No       | —                    | Nama pemesan                                                         |
+| `phone`          | `VARCHAR(255)` | No       | —                    | Nomor WhatsApp pemesan                                               |
+| `items`          | `JSON`         | No       | —                    | Snapshot array item menu `{product_id, name, qty, price, image_url}` |
+| `total`          | `INT UNSIGNED` | No       | —                    | Total nominal pesanan (Rp)                                           |
+| `note`           | `TEXT`         | Yes      | `NULL`               | Catatan tambahan pelanggan                                           |
+| `payment_method` | `VARCHAR(255)` | No       | `'whatsapp'`         | Metode pembayaran yang dipilih                                       |
+| `status`         | `VARCHAR(255)` | No       | `'pending'`          | **Composite Index** `(status, created_at)`                           |
+| `stock_reserved` | `BOOLEAN`      | No       | `false` (`0`)        | Penanda apakah stok produk sudah dialokasikan                        |
+| `created_at`     | `TIMESTAMP`    | Yes      | `NULL`               | **Composite Index** `(status, created_at)`                           |
+| `updated_at`     | `TIMESTAMP`    | Yes      | `NULL`               | Waktu pembaruan status                                               |
 
-**Alur status**
+_Indeks:_ `orders_status_created_at_index` pada `(status, created_at)` untuk mempercepat filter antrean dan pengurutan di panel admin.
+
+**Alur status pesanan aktif (`orders.status`)**
 
 ```mermaid
 stateDiagram-v2
     [*] --> pending
-    pending --> processing : pembayaran terverifikasi / tunai diterima admin
-    processing --> ready : pesanan siap diambil
-    ready --> completed : diambil pelanggan
-    pending --> cancelled : ditolak / kedaluwarsa
-    processing --> cancelled : dibatalkan admin
+    pending --> processing : diproses admin
+    processing --> ready : pesanan siap diambil/diantar
+    ready --> confirmed : pesanan selesai & dicatat ke transactions
+    pending --> confirmed : konfirmasi langsung
+    pending --> cancelled : dibatalkan (lepas stok jika stock_reserved = true)
+    processing --> cancelled : dibatalkan (lepas stok jika stock_reserved = true)
+    ready --> cancelled : dibatalkan (lepas stok jika stock_reserved = true)
 ```
 
----
+### C. Tabel `transactions`
 
-### C. Tabel `order_items`
-Menggantikan kolom JSON `items` pada skema lama, supaya laporan "menu terlaris" cukup satu query `GROUP BY`.
+Menyimpan rekap transaksi buku kas gabungan dari pesanan online terkonfirmasi maupun input kasir manual POS (`App\Models\Transaction`).
 
-| Kolom | Tipe Data | Nullable | Keterangan |
-| :--- | :--- | :--- | :--- |
-| `id` | `BIGINT UNSIGNED` | No | Primary Key (auto increment) |
-| `order_id` | `CHAR(36)` | No | FK `orders.id`, `ON DELETE CASCADE` |
-| `product_id` | `VARCHAR(100)` | Yes | FK `products.id`, `ON DELETE SET NULL` |
-| `product_name` | `VARCHAR(255)` | No | **Snapshot** nama saat dipesan |
-| `unit_price` | `INT UNSIGNED` | No | **Snapshot** harga satuan saat dipesan |
-| `quantity` | `SMALLINT UNSIGNED` | No | Jumlah |
-| `subtotal` | `INT UNSIGNED` | No | `unit_price × quantity` |
+| Kolom           | Tipe Data      | Nullable | Default / Constraint | Keterangan                                             |
+| :-------------- | :------------- | :------- | :------------------- | :----------------------------------------------------- |
+| `id`            | `VARCHAR(255)` | No       | **Primary Key**      | `'order-' . orders.id` (online) atau UUID (POS manual) |
+| `source`        | `VARCHAR(255)` | No       | —                    | Sumber transaksi (`'online'` atau `'manual'`)          |
+| `customer_name` | `VARCHAR(255)` | No       | —                    | Nama pelanggan                                         |
+| `items`         | `JSON`         | No       | —                    | Snapshot item menu terjual                             |
+| `total`         | `INT UNSIGNED` | No       | —                    | Total nominal transaksi (Rp)                           |
+| `created_at`    | `TIMESTAMP`    | Yes      | `NULL`               | Waktu transaksi tercatat                               |
+| `updated_at`    | `TIMESTAMP`    | Yes      | `NULL`               | Waktu diperbarui                                       |
 
-*Indeks:* `(order_id)`, `(product_id)`.
+### D. Tabel `settings`
 
----
+Menyimpan konfigurasi operasional toko dan saluran pembayaran berbasis key–value tanpa perlu deployment ulang (`App\Models\Settings`). Kolom `value` diperlebar dari `VARCHAR(255)` menjadi `TEXT` melalui migrasi `2026_11_14_000001_widen_settings_value_to_text.php`.
 
-### D. Tabel `store_settings`
-Pengaturan toko yang diedit dari aplikasi admin (key–value), supaya nomor WA, rekening, dan QRIS tidak di-hardcode di aplikasi pelanggan.
+| Kolom        | Tipe Data      | Nullable | Default / Constraint | Keterangan                                                       |
+| :----------- | :------------- | :------- | :------------------- | :--------------------------------------------------------------- |
+| `key`        | `VARCHAR(255)` | No       | **Primary Key**      | Kunci konfigurasi (8 key default + key kustom fleksibel)         |
+| `value`      | `TEXT`         | Yes      | `NULL`               | Nilai konfigurasi teks atau string JSON (mis. `payment_channel`) |
+| `updated_at` | `TIMESTAMP`    | No       | `CURRENT_TIMESTAMP`  | Waktu perubahan terakhir (tabel tidak memakai `created_at`)      |
 
-| Kolom | Tipe Data | Nullable | Keterangan |
-| :--- | :--- | :--- | :--- |
-| `key` | `VARCHAR(100)` | No | Primary Key |
-| `value` | `TEXT` | Yes | Nilai |
-| `updated_at` | `TIMESTAMP` | Yes | Waktu diubah |
+### E. Tabel `login_attempts`
 
-Key yang dipakai: `store_open`, `open_hours`, `address`, `whatsapp_number`, `bank_name`, `bank_account_number`, `bank_account_name`, `qris_image_url`, `order_expiry_minutes`.
+Melacak percobaan login gagal admin dan menerapkan pembatasan lockout sementara (`App\Models\LoginAttempt`).
 
----
+| Kolom          | Tipe Data      | Nullable | Default / Constraint | Keterangan                          |
+| :------------- | :------------- | :------- | :------------------- | :---------------------------------- |
+| `identifier`   | `VARCHAR(255)` | No       | **Primary Key**      | Username atau IP pemicu autentikasi |
+| `attempts`     | `INT UNSIGNED` | No       | `0`                  | Akumulasi percobaan gagal           |
+| `locked_until` | `TIMESTAMP`    | Yes      | `NULL`               | Batas waktu pembukaan kunci login   |
+| `created_at`   | `TIMESTAMP`    | Yes      | `NULL`               | Waktu percobaan pertama             |
+| `updated_at`   | `TIMESTAMP`    | Yes      | `NULL`               | Waktu percobaan terakhir            |
 
-### E. Tabel `users` dan `login_attempts`
-**Hanya untuk admin.** Pelanggan tidak punya akun. `users` menambah kolom `role` (`owner` / `staff`); `login_attempts` tetap sebagai anti *brute-force*, dan `identifier` sekarang berisi username/IP admin.
+### F. Tabel Sistem Bawaan Laravel 12
 
----
+Selain 5 tabel domain aplikasi di atas, basis data menyertakan tabel infrastruktur standar dari migrasi bawaan Laravel 12:
 
-## 3. Perubahan dari Skema Lama
-
-| Skema lama | Skema baru | Alasan |
-| :--- | :--- | :--- |
-| `orders.items` (JSON) | Tabel `order_items` | Laporan per menu tanpa parsing JSON; snapshot harga tetap aman |
-| Tabel `transactions` | Dihapus; penjualan = `orders` dengan `payment_status = 'paid'`, jual manual = `source = 'manual'` | Menghilangkan data ganda antara `orders` dan `transactions` |
-| `status`: pending/confirmed/cancelled | `status` + `payment_status` terpisah | Alur baru punya tahap diproses & siap diambil; bayar dan masak itu dua hal berbeda |
-| `payment_method`: cod/whatsapp/qris | `payment_method` (cash/transfer) + `payment_channel` (bank/qris) | Sesuai desain: Transfer punya sub-pilihan Bank atau QRIS |
-| — | `code`, `tracking_token`, `unique_code`, `expires_at` | Lacak pesanan tanpa login, cocokkan transfer, lepas stok pesanan kedaluwarsa |
-| — | `orders.stock_reserved` | Mencegah stok dikurangi dua kali dan menandai pesanan lama yang masih perlu alokasi stok saat dikonfirmasi |
-| — | `store_settings` | Rekening/QRIS/WA bisa diubah admin |
-| `products.description`, `image_url` NOT NULL | Nullable | Menu baru bisa disimpan dulu sebelum fotonya ada |
-| `login_attempts` untuk "Username / IP Pelanggan" | Khusus admin | Pelanggan tidak login |
+- `users` (`id` PK, `name`, `email` UQ, `email_verified_at`, `password`, `remember_token`, timestamps), `password_reset_tokens` (`email` PK, `token`, `created_at`), dan `sessions` (`id` PK, `user_id` IDX, `ip_address`, `user_agent`, `payload`, `last_activity` IDX).
+- `cache` (`key` PK, `value`, `expiration`) dan `cache_locks` (`key` PK, `owner`, `expiration`).
+- `jobs` (`id` PK, `queue` IDX, `payload`, `attempts`, `reserved_at`, `available_at`, `created_at`), `job_batches`, dan `failed_jobs` (`id` PK, `uuid` UQ, `payload`, `exception`, `failed_at`).
 
 ---
 
-## 4. Catatan Implementasi
+## 3. Rancangan Iterasi Lanjutan (Target v2.1 — Belum Dimigrasikan)
 
-1. **Kode order jangan dipakai sebagai satu-satunya kunci akses.** Kode 4 digit mudah ditebak, dan di halaman status ada nama dan nomor WA. Link status pelanggan pakai `tracking_token` (acak), atau minta 4 digit terakhir nomor WA untuk verifikasi.
-2. **Stok direservasi saat order dibuat, di dalam DB transaction.** Baris produk dikunci dengan `SELECT ... FOR UPDATE`, diperiksa ulang, lalu stok dikurangi dan `orders.stock_reserved` diubah menjadi `true` dalam transaksi yang sama. Tanpa ini, dua pelanggan bisa memesan stok terakhir secara bersamaan.
-3. **Total transfer = `subtotal + unique_code`.** Admin mencocokkan mutasi bank/QRIS dengan nominal unik ini, bukan dengan nama.
-4. **Riwayat di aplikasi pelanggan** disimpan di perangkat (localStorage) dan dicocokkan ke server lewat `tracking_token`. Ganti HP berarti riwayat hilang; itu konsekuensi desain tanpa login.
-5. **Laporan penjualan:** omzet per hari = `SUM(total)` dari `orders` dengan `payment_status = 'paid'` dikelompokkan per `DATE(paid_at)`. Menu terlaris = `SUM(quantity)` dari `order_items` yang join ke order berstatus `paid`.
+Untuk fase pengembangan berikutnya setelah baseline saat ini, tim juga merancang opsi perluasan skema berikut agar tercatat sebagai bahan evaluasi arsitektur:
+
+| Aspek Implementasi Aktif                                  | Opsi Ekspansi Target v2.1                                             | Tujuan Perubahan                                                                   |
+| :-------------------------------------------------------- | :-------------------------------------------------------------------- | :--------------------------------------------------------------------------------- |
+| `orders.items` & `transactions.items` (`JSON`)            | Tabel relasional `order_items`                                        | Agregasi SQL `GROUP BY` menu terlaris langsung di DB tanpa parsing JSON            |
+| Sinkronisasi `orders` -> `transactions` (`'order-' . id`) | Penambahan `payment_status`, `paid_at`, `verified_by`, `expires_at`   | Memisahkan status pembayaran dan dapur lebih rinci                                 |
+| `orders.id` (`AYM-YYMMDD-XXXX`)                           | Kolom terpisah `tracking_token` & `unique_code`                       | Pelacakan publik dengan token acak terpisah & pencocokan nominal transfer otomatis |
+| `settings`                                                | Konsolidasi penamaan `store_settings` bila dipisah per entitas cabang | Dukungan multi-cabang di pengembangan lanjutan                                     |
+
+---
+
+## 4. Catatan Implementasi Aktif
+
+1. **Snapshot JSON menjaga integritas histori harga:** `orders.items` dan `transactions.items` menyimpan salinan nama, harga, dan kuantitas saat checkout/POS dilakukan.
+2. **Stok direservasi secara atomik dalam DB transaction:** Baris pada `products` dikunci berurutan memakai `SELECT ... FOR UPDATE` (`lockForUpdate()`), diperiksa ulang ketersediaannya, lalu dikurangi bersamaan dengan perubahan `orders.stock_reserved = true`.
+3. **Konfirmasi & pembatalan idempoten:** `Admin\OrderController` hanya mengurangi stok jika `stock_reserved = false`, mengembalikan stok hanya jika `stock_reserved = true`, dan menyinkronkan record `'order-' . orders.id` pada `transactions` hanya untuk status `confirmed`.
+4. **Konfigurasi dinamis via `settings`:** Perubahan jam buka, status toko, nomor WhatsApp, dan saluran pembayaran disimpan sebagai key-value (`TEXT` JSON) sehingga langsung aktif tanpa mengubah kode sumber.
 
 ---
 
@@ -264,6 +229,9 @@ Mekanisme berikut wajib berlaku untuk checkout **mobile dan web**:
 
 ```text
 app/database/migrations/
+├── 0001_01_01_000000_create_users_table.php
+├── 0001_01_01_000001_create_cache_table.php
+├── 0001_01_01_000002_create_jobs_table.php
 ├── 2026_10_01_000000_create_ayamo_tables.php
 ├── 2026_10_11_051603_tambahan.php
 ├── 2026_11_02_052334_add_stock_reserved_to_orders_table.php
@@ -284,11 +252,11 @@ php artisan db:seed --class=UmkmTestingSeeder
 
 ## 6. Eloquent Model Mapping
 
-| Tabel (Aktif) | Eloquent Model | Catatan Implementasi |
-| :--- | :--- | :--- |
-| `products` | `App\Models\Product` | `DEFAULT_PRODUCTS` (8 item), `seedDefaults()`, `getImageUrlAttribute()` |
-| `orders` | `App\Models\Order` | `generateCode()` (`AYM-YYMMDD-XXXX`), `stock_reserved` |
-| `transactions` | `App\Models\Transaction` | Mutasi kas `online` (`order-<id>`) dan `manual` (POS) |
-| `settings` | `App\Models\Settings` | Key-value fleksibel, `getPaymentChannels()`, `getStoreStatus()` |
-| `login_attempts` | `App\Models\LoginAttempt` | Pelacak percobaan login gagal & lockout 15 menit |
-| `users` | `App\Models\User` | Akun user aplikasi |
+| Tabel (Aktif)    | Eloquent Model            | Catatan Implementasi                                                    |
+| :--------------- | :------------------------ | :---------------------------------------------------------------------- |
+| `products`       | `App\Models\Product`      | `DEFAULT_PRODUCTS` (8 item), `seedDefaults()`, `getImageUrlAttribute()` |
+| `orders`         | `App\Models\Order`        | `generateCode()` (`AYM-YYMMDD-XXXX`), `stock_reserved`                  |
+| `transactions`   | `App\Models\Transaction`  | Mutasi kas `online` (`order-<id>`) dan `manual` (POS)                   |
+| `settings`       | `App\Models\Settings`     | Key-value fleksibel, `getPaymentChannels()`, `getStoreStatus()`         |
+| `login_attempts` | `App\Models\LoginAttempt` | Pelacak percobaan login gagal & lockout 15 menit                        |
+| `users`          | `App\Models\User`         | Akun user aplikasi                                                      |

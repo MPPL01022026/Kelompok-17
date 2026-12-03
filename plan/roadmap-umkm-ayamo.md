@@ -4,30 +4,30 @@ Roadmap ini menerjemahkan WBS proyek menjadi sepuluh sprint mingguan dari 24 Sep
 
 ## Ringkasan Roadmap
 
-| Sprint | Periode | Sasaran | Aktivitas Utama | Exit Criteria |
-|---:|---|---|---|---|
-| 1 | 24-30 September | Inisiasi proyek | Survei, wawancara, peran, workspace, charter, stakeholder, WBS | Scope awal dan struktur tim disetujui |
-| 2 | 1-7 Oktober | Kebutuhan dan setup | FR/NFR, alur bisnis, acceptance criteria, Laravel setup | Baseline kebutuhan dibekukan |
-| 3 | 8-14 Oktober | Desain sistem | UI/UX, ERD, arsitektur, keamanan, standar teknis | Baseline desain siap diimplementasikan |
-| 4 | 15-21 Oktober | Fondasi aplikasi | Migration, model, seeder, login, session, admin dashboard | Admin dapat masuk dan membaca data dasar |
-| 5 | 22-28 Oktober | Katalog dan customer panel | Produk, kategori, stok produk, katalog web/mobile | Produk dapat dikelola dan dilihat pelanggan |
-| 6 | 29 Oktober-4 November | Pemesanan | Keranjang, checkout, metode bayar manual, konfirmasi order | Pesanan dapat dibuat dan diproses |
-| 7 | 5-11 November | Transaksi dan analitik | Transaksi manual, riwayat, statistik, inventori dasar | Data penjualan menghasilkan laporan yang dapat diverifikasi |
-| 8 | 12-18 November | Integrasi | Integrasi modul, UI polishing, security, performance | Versi beta stabil tersedia |
-| 9 | 19-25 November | Testing dan UAT | Unit/feature test, regresi, cross-device, UAT | Tidak ada defect kritis dan masukan UAT tercatat |
-| 10 | 26 November-2 Desember | Rilis | Bug fixing, dokumentasi, deployment, demo, serah terima | Release candidate, laporan, dan demo selesai |
+| Sprint | Periode | Sasaran | Aktivitas Utama | Exit Criteria | Status |
+|---:|---|---|---|---|---|
+| 1 | 24-30 September | Inisiasi proyek | Survei, wawancara, peran, workspace, charter, stakeholder, WBS | Scope awal dan struktur tim disetujui | ✅ Selesai |
+| 2 | 1-7 Oktober | Kebutuhan dan setup | FR/NFR, alur bisnis, acceptance criteria, Laravel setup | Baseline kebutuhan dibekukan | ✅ Selesai |
+| 3 | 8-14 Oktober | Desain sistem | UI/UX, ERD, arsitektur, keamanan, standar teknis | Baseline desain siap diimplementasikan | ✅ Selesai |
+| 4 | 15-21 Oktober | Fondasi aplikasi | Migration, model, seeder, login, session, admin dashboard | Admin dapat masuk dan membaca data dasar | ✅ Selesai |
+| 5 | 22-28 Oktober | Katalog dan customer panel | Produk, kategori, stok produk, katalog web/mobile | Produk dapat dikelola dan dilihat pelanggan | ✅ Selesai |
+| 6 | 29 Oktober-4 November | Pemesanan | Keranjang, checkout, metode bayar manual, konfirmasi order | Pesanan dapat dibuat dan diproses | ✅ Selesai |
+| 7 | 5-11 November | Transaksi dan analitik | Transaksi manual, riwayat, statistik, inventori dasar | Data penjualan menghasilkan laporan yang dapat diverifikasi | ✅ Selesai |
+| 8 | 12-18 November | Integrasi | Integrasi modul (`7.1`), UI polishing (`7.2`), & hardening (`7.3`) | Versi beta stabil tersedia | ✅ Selesai |
+| 9 | 19-25 November | Testing dan UAT | Unit/feature test (`8.1`), regresi (`8.2`), & UAT pemilik (`8.3`) | Tidak ada defect kritis dan masukan UAT tercatat | ✅ Selesai |
+| 10 | 26 November-2 Desember | Rilis | Perbaikan UAT (`8.4`), laporan akhir (`9.1`), deployment & demo (`9.2`-`9.3`) | Release candidate, laporan, dan demo selesai | ✅ Selesai |
 
 ## Milestone
 
-| Milestone | Tanggal | Bukti |
-|---|---|---|
-| Inisiasi selesai | 30 September 2026 | Charter, stakeholder, WBS, workspace |
-| Kebutuhan disetujui | 7 Oktober 2026 | Requirement dan acceptance criteria |
-| Desain selesai | 14 Oktober 2026 | Mockup, ERD, arsitektur |
-| Alpha tersedia | 6 November 2026 | Katalog, admin, order, pembayaran, stok inti |
-| Beta terintegrasi | 18 November 2026 | Seluruh modul inti terhubung |
-| UAT selesai | 25 November 2026 | Catatan penerimaan dan defect log |
-| Rilis proyek | 2 Desember 2026 | Sistem demo, dokumentasi, presentasi |
+| Milestone | Tanggal | Bukti | Status |
+|---|---|---|---|
+| Inisiasi selesai | 30 September 2026 | Charter, stakeholder, WBS, workspace | ✅ Tercapai |
+| Kebutuhan disetujui | 7 Oktober 2026 | Requirement dan acceptance criteria | ✅ Tercapai |
+| Desain selesai | 14 Oktober 2026 | Mockup, ERD, arsitektur | ✅ Tercapai |
+| Alpha tersedia | 6 November 2026 | Katalog, admin, order, pembayaran, stok inti | ✅ Tercapai |
+| Beta terintegrasi | 18 November 2026 | `7.1`, `7.2`, dan `7.3` selesai terintegrasi + Docker production | ✅ Tercapai |
+| UAT selesai | 25 November 2026 | Unit/feature test (`8.1`), regresi (`8.2`), & UAT pemilik (`8.3`) selesai | ✅ Tercapai |
+| Rilis proyek | 2 Desember 2026 | Perbaikan UAT (`8.4`), laporan akhir (`9.1`), dan deployment/demo (`9.2`-`9.3`) selesai | ✅ Tercapai |
 
 ## Aturan Pelaksanaan Sprint
 
