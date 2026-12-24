@@ -23,11 +23,22 @@
                     </div>
                 </a>
 
-                {{-- Status Buka Toko --}}
+                {{-- Status Buka Toko & Login Admin --}}
                 @php $mobileStoreStatus = \App\Models\Settings::getStoreStatus($settings ?? null); @endphp
-                <div class="flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-bold shadow-2xs {{ $mobileStoreStatus['is_open'] ? 'border-[#DCFCE7] bg-[#F0FDF4] text-[#166534]' : 'border-[#FECACA] bg-[#FEF2F2] text-[#991B1B]' }}">
-                    <span class="h-2 w-2 rounded-full {{ $mobileStoreStatus['is_open'] ? 'bg-[#22C55E]' : 'bg-[#EF4444]' }}"></span>
-                    <span>{{ $mobileStoreStatus['is_open'] ? 'Buka' : 'Tutup' }}</span>
+                <div class="flex items-center gap-1.5">
+                    <div class="flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-bold shadow-2xs {{ $mobileStoreStatus['is_open'] ? 'border-[#DCFCE7] bg-[#F0FDF4] text-[#166534]' : 'border-[#FECACA] bg-[#FEF2F2] text-[#991B1B]' }}">
+                        <span class="h-2 w-2 rounded-full {{ $mobileStoreStatus['is_open'] ? 'bg-[#22C55E]' : 'bg-[#EF4444]' }}"></span>
+                        <span>{{ $mobileStoreStatus['is_open'] ? 'Buka' : 'Tutup' }}</span>
+                    </div>
+                    <a href="{{ url('/admin/login') }}" title="Login Panel Admin"
+                        class="flex items-center gap-1 rounded-full border border-[#E5D8C4] bg-[#FFFDF9] px-2.5 py-1 text-[11px] font-extrabold text-[#6B5E50] shadow-2xs transition hover:border-[#B83809] hover:text-[#B83809] active:scale-95">
+                        <svg aria-hidden="true" class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+                            <polyline points="10 17 15 12 10 7" />
+                            <line x1="15" y1="12" x2="3" y2="12" />
+                        </svg>
+                        <span>Login</span>
+                    </a>
                 </div>
             </div>
 

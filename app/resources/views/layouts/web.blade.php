@@ -99,13 +99,24 @@
                 </label>
             </form>
 
-            {{-- Right Actions: Store Status & Cart Button --}}
-            <div class="flex items-center gap-3">
+            {{-- Right Actions: Store Status, Cart & Admin Login Button --}}
+            <div class="flex items-center gap-2.5 sm:gap-3">
                 {{-- Store Status --}}
                 <div class="hidden items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-extrabold shadow-2xs sm:flex {{ $storeStatus['is_open'] ? 'border-[#DCFCE7] bg-[#F0FDF4] text-[#166534]' : 'border-[#FECACA] bg-[#FEF2F2] text-[#991B1B]' }}">
                     <span class="h-2 w-2 rounded-full {{ $storeStatus['is_open'] ? 'bg-[#22C55E]' : 'bg-[#EF4444]' }}"></span>
                     <span>{{ $storeStatus['badge'] }}</span>
                 </div>
+
+                {{-- Admin Login Button --}}
+                <a href="{{ url('/admin/login') }}" title="Login Panel Admin"
+                    class="flex h-11 items-center gap-2 rounded-full border border-[#E5D8C4] bg-[#FFFDF9] px-4 text-xs font-extrabold text-[#6B5E50] shadow-2xs transition hover:border-[#B83809] hover:bg-[#FFF7ED] hover:text-[#B83809] active:scale-95">
+                    <svg aria-hidden="true" class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+                        <polyline points="10 17 15 12 10 7" />
+                        <line x1="15" y1="12" x2="3" y2="12" />
+                    </svg>
+                    <span>Login</span>
+                </a>
 
                 {{-- Cart Button --}}
                 <a href="{{ route('web.cart') }}" data-cart-sync-link
@@ -175,6 +186,7 @@
                         <li><a href="{{ route('web.cart') }}" data-cart-sync-link class="transition hover:text-white">Keranjang Belanja</a></li>
                         <li><a href="{{ route('web.history') }}" class="transition hover:text-white">Riwayat &amp; Lacak Pesanan</a></li>
                         <li><a href="/mobile" class="transition hover:text-white">Tampilan Mobile App</a></li>
+                        <li><a href="{{ url('/admin/login') }}" class="transition hover:text-white">Login Admin</a></li>
                     </ul>
                 </div>
 
