@@ -439,6 +439,10 @@ Akses melalui browser:
 - **Mobile Web View**: `http://127.0.0.1:8000/mobile`
 - **Admin Dashboard**: `http://127.0.0.1:8000/admin`
 
+> **Akun Dummy Admin (Demo):**
+> - **Username:** `adminrafi`
+> - **Password:** `admin123`
+
 ---
 
 ### B. Menjalankan dengan Docker Compose (Production-Ready)
